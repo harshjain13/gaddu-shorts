@@ -1,0 +1,75 @@
+name: Post a Short
+
+on:
+  schedule:
+    # Twice a day, India time 12:47 and 19:17 (cron is UTC). Odd minutes avoid GitHub's busy top-of-hour queue.
+    - cron: "17 7 * * *"
+    - cron: "47 13 * * *"
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload to YouTube?"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: post-short
+  cancel-in-progress: false
+
+jobs:
+  short:
+    if: vars.PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ffmpeg and Hindi fonts
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg fonts-noto-core
+
+      - run: pip install -r requirements.txt
+
+      - name: Make and post
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.upload }}" = "false" ]; then
+            python -m shorts.main --no-upload
+          else
+            python -m shorts.main
+          fi
+
+      - name: Keep the video for 7 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ github.run_number }}
+          path: |
+            out/*.mp4
+            work/*/episode.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Save episode history
+        if: always()
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "shorts-bot@users.noreply.github.com"
+          git add state/history.json assets/character_ref.jpg 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Episode log update" && git push)

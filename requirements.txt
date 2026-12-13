@@ -1,0 +1,6 @@
+edge-tts==7.4.2
+google-api-python-client>=2.150
+google-auth>=2.35
+google-auth-oauthlib>=1.2
+requests>=2.32
+numpy>=2.0

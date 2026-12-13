@@ -1,0 +1,21 @@
+{
+  "name": "Seth Gaddu Lal",
+  "short_name": "Gaddu",
+  "channel_name": "Seth Gaddu Lal",
+  "look": "an anthropomorphic grey donkey billionaire standing upright like a man, long floppy ears, big goofy buck teeth, thick black aviator sunglasses, a fat gold chain with a big 'G' pendant, a shiny maroon velvet sherwani with gold embroidery, gold rings on hooves, a small curled moustache, very confident swagger",
+  "style": "hyper-detailed glossy 3D Pixar-like render, cinematic lighting, vibrant saturated colours, vertical 9:16 composition, character centred and clearly visible, funny expressive face",
+  "personality": "an absurdly rich, overconfident desi donkey who thinks he is a genius. Every episode he tries an ordinary job or hobby (chaiwala, cricket captain, traffic police, teacher, wedding DJ, gym trainer, astronaut...) and solves every problem by throwing money at it or doing something wildly over the top. He is never mean; the joke is always on his own overconfidence. Sidekick: Chhotu, a tiny nervous baby goat in a too-big suit who carries his briefcase of cash.",
+  "catchphrase": "Dhenchu dhenchu, paisa hi paisa!",
+  "voices": {
+    "gaddu": {"voice": "hi-IN-MadhurNeural", "rate": "+12%", "pitch": "-6Hz"},
+    "narrator": {"voice": "hi-IN-SwaraNeural", "rate": "+15%", "pitch": "+0Hz"},
+    "chhotu": {"voice": "hi-IN-MadhurNeural", "rate": "+25%", "pitch": "+40Hz"}
+  },
+  "language": "Hindi (Devanagari script), casual Hinglish slang allowed",
+  "rules": [
+    "Original character only. Never mention or imitate Sheru, any real creator, celebrity, brand, politician or real person by name.",
+    "No violence, no insults to any religion, caste, region or community, nothing sexual, nothing distressing to animals. Comedy is silly and wholesome-absurd.",
+    "Every episode must have a different job or situation from the recent episodes list.",
+    "The catchphrase appears exactly once, at the funniest moment, usually near the end."
+  ]
+}
