@@ -72,4 +72,4 @@ jobs:
           git config user.name "shorts-bot"
           git config user.email "shorts-bot@users.noreply.github.com"
           git add state/history.json assets/character_ref.jpg 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "Episode log update" && git push)
+          git diff --cached --quiet || (git commit -m "Episode log update" && git pull --rebase -q && git push)
