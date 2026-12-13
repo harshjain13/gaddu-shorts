@@ -37,7 +37,8 @@ jobs:
 
       - name: Install ffmpeg, Blender and fonts
         run: |
-          sudo apt-get update -q
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list  # unrelated repo that sometimes breaks apt
+          sudo apt-get update -q || true
           sudo apt-get install -y -q ffmpeg fonts-noto-core blender xvfb
 
       - run: pip install -r requirements.txt
