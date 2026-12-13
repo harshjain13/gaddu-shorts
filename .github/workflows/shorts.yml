@@ -1,10 +1,11 @@
 name: Post a Short
 
 on:
-  schedule:
-    # Twice a day, India time 12:47 and 19:17 (cron is UTC). Odd minutes avoid GitHub's busy top-of-hour queue.
-    - cron: "17 7 * * *"
-    - cron: "47 13 * * *"
+  # PAUSED 2026-12-14 while switching from still images to real AI video. Re-enable by uncommenting.
+  # schedule:
+  #   # Twice a day, India time 12:47 and 19:17 (cron is UTC).
+  #   - cron: "17 7 * * *"
+  #   - cron: "47 13 * * *"
   workflow_dispatch:
     inputs:
       upload:
