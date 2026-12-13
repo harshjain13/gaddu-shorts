@@ -38,17 +38,31 @@ def hexcol(c):
 # ---------------------------------------------------------------- scene setup
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-sc.render.engine = "BLENDER_EEVEE"
+for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
+    try:
+        sc.render.engine = eng
+        break
+    except TypeError:
+        pass
 sc.render.resolution_x, sc.render.resolution_y = RX, RY
 sc.render.fps = FPS
-sc.eevee.taa_render_samples = SB.get("taa", 6)
-sc.eevee.use_soft_shadows = True
-sc.eevee.use_gtao = True
-sc.eevee.gtao_distance = 1.2
-sc.eevee.shadow_cube_size = "1024"
-sc.eevee.shadow_cascade_size = "2048"
+
+
+def _set(obj, attr, val):
+    try:
+        setattr(obj, attr, val)
+    except (AttributeError, TypeError):
+        pass
+
+
+_set(sc.eevee, "taa_render_samples", SB.get("taa", 6))
+_set(sc.eevee, "use_soft_shadows", True)
+_set(sc.eevee, "use_gtao", True)
+_set(sc.eevee, "gtao_distance", 1.2)
+_set(sc.eevee, "shadow_cube_size", "1024")
+_set(sc.eevee, "shadow_cascade_size", "2048")
 sc.view_settings.view_transform = "Standard"
-sc.view_settings.look = "Medium High Contrast"
+_set(sc.view_settings, "look", "Medium High Contrast")
 sc.render.image_settings.file_format = "PNG"
 sc.render.filepath = OUT
 
