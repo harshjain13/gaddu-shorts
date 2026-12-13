@@ -74,6 +74,14 @@ jobs:
           python -m shorts.instagram "$URL" "$EP"
           gh release delete "$TAG" --yes --cleanup-tag
 
+      - name: Publish test preview
+        if: success() && github.event_name == 'workflow_dispatch' && !inputs.upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="preview-${{ github.run_number }}"
+          gh release create "$TAG" out/*.mp4 work/*/episode.json --title "Test preview ${{ github.run_number }}" --notes "Test render, not posted." --prerelease --latest=false
+
       - name: Keep the video for 7 days
         if: always()
         uses: actions/upload-artifact@v4
