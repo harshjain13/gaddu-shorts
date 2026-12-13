@@ -23,7 +23,9 @@ jobs:
   short:
     if: vars.PAUSED != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    env:
+      HAS_IG: ${{ secrets.IG_ACCESS_TOKEN != '' && secrets.IG_USER_ID != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,6 +56,22 @@ jobs:
           else
             python -m shorts.main
           fi
+
+      - name: Cross-post to Instagram
+        if: env.HAS_IG == 'true' && (github.event_name != 'workflow_dispatch' || inputs.upload)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          VIDEO=$(ls out/*.mp4 | head -1)
+          EP=$(ls work/*/episode.json | head -1)
+          TAG="reel-${{ github.run_number }}-${{ github.run_attempt }}"
+          # Instagram downloads the video from a public URL: a temporary release asset of this public repo.
+          gh release create "$TAG" "$VIDEO" --title "$TAG" --notes "Temporary upload for Instagram" --latest=false
+          URL="https://github.com/${{ github.repository }}/releases/download/$TAG/$(basename "$VIDEO")"
+          python -m shorts.instagram "$URL" "$EP"
+          gh release delete "$TAG" --yes --cleanup-tag
 
       - name: Keep the video for 7 days
         if: always()

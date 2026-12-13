@@ -2,6 +2,7 @@
 import base64
 import os
 import random
+import re
 import time
 from pathlib import Path
 
@@ -12,7 +13,9 @@ W, H = 768, 1344  # ~9:16, upscaled to 1080x1920 at render time
 
 
 def _run(prompt: str, width: int, height: int, ref: Path | None, seed: int) -> bytes:
-    acct, token = os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"]
+    raw = os.environ["CF_ACCOUNT_ID"].strip()
+    m = re.search(r"[0-9a-f]{32}", raw)  # tolerate a pasted dashboard URL
+    acct, token = (m.group(0) if m else raw), os.environ["CF_API_TOKEN"].strip()
     url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{MODEL}"
     fields = {
         "prompt": (None, prompt[:2000]),
@@ -35,6 +38,9 @@ def _run(prompt: str, width: int, height: int, ref: Path | None, seed: int) -> b
             last = f"no image in response: {str(data)[:300]}"
         else:
             last = f"{r.status_code} {r.text[:300]}"
+            if r.status_code in (400, 401, 403, 404):
+                hint = " (check CF_ACCOUNT_ID: it must be the 32-character Account ID)" if r.status_code == 404 else ""
+                raise RuntimeError(f"Cloudflare image generation failed: {last}{hint}")
         time.sleep(5 * (attempt + 1))
     raise RuntimeError(f"Cloudflare image generation failed: {last}")
 
