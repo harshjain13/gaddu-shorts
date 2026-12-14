@@ -29,8 +29,8 @@ FPS, RES = 24, (576, 1024)
 W, H = 1080, 1920
 FORMAT = os.environ.get("SHORTS_FORMAT", "mystery")  # mystery (cinematic stories) | comedy (office one-rule)
 if FORMAT == "mystery":
-    NARRATOR = {"voice": "hi-IN-MadhurNeural", "rate": "+4%", "pitch": "-2Hz"}
-    PAD = 0.28  # pauses build tension
+    NARRATOR = {"voice": os.environ.get("SHORTS_VOICE", "en-US-AndrewNeural"), "rate": "+22%", "pitch": "+0Hz"}
+    PAD = 0.07  # fast, tight narration
 else:
     NARRATOR = {"voice": "hi-IN-MadhurNeural", "rate": "+18%", "pitch": "+0Hz"}
     PAD = 0.12  # silence after each line
@@ -225,7 +225,7 @@ def main() -> int:
     ff("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{PAD}", str(silence))
     for i, s in enumerate(ep["shots"]):
         mp3 = work / f"line_{i:02d}.mp3"
-        dur, words = voice.speak(s["line_hi"], NARRATOR, mp3)
+        dur, words = voice.speak(s["line"] if FORMAT == "mystery" else s["line_hi"], NARRATOR, mp3)
         wav = work / f"line_{i:02d}.wav"
         ff("-i", str(mp3), "-ar", "44100", "-ac", "1", str(wav))
         seg = dur + PAD
@@ -235,7 +235,7 @@ def main() -> int:
         if s.get("sfx") == "sneeze" or any(a.get("action") == "sneeze" for a in s.get("actions", [])):
             hold = max(0.0, 1.6 - seg)
         if i == len(ep["shots"]) - 1:
-            hold += 1.4 if FORMAT == "mystery" else 0.6
+            hold += 0.9 if FORMAT == "mystery" else 0.6
         if hold > 0.01:
             extra = work / f"hold_{i:02d}.wav"
             ff("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{hold:.3f}", str(extra))

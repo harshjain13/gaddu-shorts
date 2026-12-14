@@ -65,6 +65,8 @@ def speak(text: str, cfg: dict, out: Path) -> tuple[float, list[dict]]:
                 words = asyncio.run(_edge(text, cfg, out))
                 break
             except Exception:
+                if attempt == 1 and cfg.get("voice", "").startswith("en-") and cfg.get("voice") != "en-US-GuyNeural":
+                    cfg = dict(cfg, voice="en-US-GuyNeural")  # fallback if the chosen voice is unavailable
                 if attempt == 2:
                     raise
     else:

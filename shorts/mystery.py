@@ -30,12 +30,12 @@ TONES = {
     "mystery": "MYSTERY: creepy-mysterious, quiet rising dread, a chilling or mind-bending twist. Use a dark place.",
     "heartwarming": "HEARTWARMING: a sweet, slightly magical story (like a fairy tale or a strange town tradition) "
                     "with an emotional twist that makes people say 'part 2?'. Use the town.",
-    "funny": "DESI FUNNY: a relatable Indian everyday situation told totally seriously as an epic legend "
-             "(e.g. the friend who never bathes in winter is secretly saving the planet), with an absurd twist. "
+    "funny": "FUNNY: a relatable everyday situation told totally seriously as an epic legend "
+             "(e.g. the friend who never showers in winter is secretly saving the planet), with an absurd twist. "
              "Use the town or any place that fits.",
 }
 
-PROMPT = """You write viral, cinematic STORY YouTube Shorts for Indian viewers, animated with simple blocky
+PROMPT = """You write viral, cinematic STORY YouTube Shorts in ENGLISH for a global audience, animated with simple blocky
 Roblox-like 3D characters. The style: one calm narrator tells a short first-person story ("main", "hum", "mere") about
 a place with one strange rule, tradition or mystery. Like the hugely popular "Roblox story" Shorts: a hook in the
 first line, a world that feels real, a reveal, and a twist ending that makes people rewatch and comment.
@@ -49,17 +49,15 @@ RECENT EPISODES (do NOT repeat these premises):
 {recent}
 
 Write ONE new episode. Requirements:
-- 9-13 shots. Total narration 80-115 words (about 32-42 seconds). Short sentences. Each shot is one line.
-- Narration in natural, casual Hinglish (Roman script), first person, calm storyteller voice (even funny stories
-  are told with a straight face).
-  e.g. "Hamare school mein ek darwaza tha... jo kabhi nahi khulta tha."
+- 10-14 shots. Total narration 95-125 words (about 30-38 seconds at a brisk pace). Short punchy sentences, one per
+  shot, no filler. Every line must move the story forward.
+- Narration in simple, natural ENGLISH, first person, storyteller voice (even funny stories are told with a straight
+  face). e.g. "In my town, there's a door that only opens once a year."
 - Shot 1 = the HOOK: one strange fact that makes people stop scrolling. Shots 2-4 set the rule/mystery.
   Middle shots build dread with small specific details. Second-last shot = the reveal.
   Last shot = a twist line (short, chilling or bittersweet) that recontextualises everything.
 - Safe for all ages: no gore, no violence, no death of real people, no religion, no gods,
   no ghosts named after real legends, no politics, no real brands or places. Original story only.
-- For every shot give "line_hi": the SAME words in Devanagari, word-for-word, with exactly the same number of
-  words as "line" (only used for the text-to-speech voice).
 - "highlight": ONE word of that line to colour yellow (the key word).
 - Characters: "me" (the narrator, always present) plus at most 2 others (ids lowercase, e.g. "dost", "guard").
   Each: shirt and pants as hex colours (muted, realistic: greys, navy, black, brown, beige, dark green),
@@ -84,14 +82,13 @@ Return ONLY JSON:
 {{
   "job": "short English label of the premise",
   "yt_title": "2-4 word mysterious English title + one emoji, e.g. 'The Last Door 🚪', ending with #shorts",
-  "description": "1-2 short Hinglish lines asking viewers their theory + 3-5 hashtags",
+  "description": "1-2 short English lines asking viewers their theory + 3-5 hashtags",
   "tags": ["8-12 tags"],
   "set": "grand_hall",
   "extras": 60,
   "signs": ["3 short shop names in English CAPS for the town, e.g. BAKERY"],
   "characters": [{{"id": "me", "shirt": "#2b2b2b", "pants": "#5d6b7a", "hair": "#1b1b1b", "facing": "away"}}],
-  "shots": [{{"line": "Hamare shehar mein ek darwaza hai...", "line_hi": "हमारे शहर में एक दरवाज़ा है...",
-             "highlight": "darwaza", "camera": "establishing", "focus": "me", "actions": [], "crowd": "still",
+  "shots": [{{"line": "In my town, there's a door that only opens once a year.", "highlight": "door", "camera": "establishing", "focus": "me", "actions": [], "crowd": "still",
              "events": [], "sfx": "rumble", "shake": false}}]
 }}
 """
