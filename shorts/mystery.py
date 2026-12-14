@@ -75,6 +75,9 @@ Write ONE new episode. Requirements:
      figure = a tall dark shape with glowing eyes appears far away; figure_close = right behind focus).
      Use events sparingly: most shots have none. Save figure/lights_out/doors_open for the big moments.
   "sfx": one of {sfx}. "shake": true only for the 1-2 biggest moments.
+- The picture must MATCH the words: whenever a line describes something happening (someone walks, the crowd turns,
+  lights flicker, a door opens, a figure appears), set that shot's actions/crowd/events so it is shown on screen.
+  Don't describe things the engine can't show (faces changing, objects morphing); imply them instead.
 - Vary the cameras: start with establishing, use behind/face/landmark a lot, never the same camera twice in a row.
 
 Return ONLY JSON:
