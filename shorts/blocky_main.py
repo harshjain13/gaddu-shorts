@@ -29,8 +29,8 @@ FPS, RES = 24, (576, 1024)
 W, H = 1080, 1920
 FORMAT = os.environ.get("SHORTS_FORMAT", "mystery")  # mystery (cinematic stories) | comedy (office one-rule)
 if FORMAT == "mystery":
-    NARRATOR = {"voice": os.environ.get("SHORTS_VOICE", "en-US-AndrewNeural"), "rate": "+22%", "pitch": "+0Hz"}
-    PAD = 0.07  # fast, tight narration
+    NARRATOR = {"voice": os.environ.get("SHORTS_VOICE", "en-US-AndrewNeural"), "rate": "+28%", "pitch": "+0Hz"}
+    PAD = 0.0  # no gaps: lines run straight into each other
 else:
     NARRATOR = {"voice": "hi-IN-MadhurNeural", "rate": "+18%", "pitch": "+0Hz"}
     PAD = 0.12  # silence after each line
@@ -82,6 +82,24 @@ MYSTERY_DEMO = {
         {"line": "Main mud kar dekha... sab gayab the.", "line_hi": "मैं मुड़ कर देखा... सब गायब थे।", "highlight": "gayab",
          "camera": "crowd", "focus": "me", "events": ["crowd_vanish", "lights_out"], "sfx": "static"},
     ]}
+
+
+def trim_silence(wav: Path, words, margin=0.02):
+    """Cut the TTS's leading/trailing silence so lines butt together; shifts word timings to match."""
+    with wave.open(str(wav)) as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
+    loud = np.nonzero(np.abs(x) > 700)[0]
+    if len(loud) == 0:
+        return len(x) / sr, words
+    a = max(int(loud[0] - margin * sr), 0)
+    b = min(int(loud[-1] + margin * sr), len(x))
+    y = x[a:b]
+    with wave.open(str(wav), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes(y.tobytes())
+    lead, dur = a / sr, len(y) / sr
+    return dur, [dict(wd, start=max(wd["start"] - lead, 0), end=min(max(wd["end"] - lead, 0.01), dur)) for wd in words]
 
 
 def ff(*a, cwd=None):
@@ -222,20 +240,24 @@ def main() -> int:
     t = 0.0
     alines = []
     silence = work / "gap.wav"
-    ff("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{PAD}", str(silence))
+    if PAD > 0:
+        ff("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{PAD}", str(silence))
     for i, s in enumerate(ep["shots"]):
         mp3 = work / f"line_{i:02d}.mp3"
         dur, words = voice.speak(s["line"] if FORMAT == "mystery" else s["line_hi"], NARRATOR, mp3)
         wav = work / f"line_{i:02d}.wav"
         ff("-i", str(mp3), "-ar", "44100", "-ac", "1", str(wav))
+        if FORMAT == "mystery":
+            dur, words = trim_silence(wav, words)
         seg = dur + PAD
         alines.append(f"file '{wav.name}'")
-        alines.append(f"file '{silence.name}'")
+        if PAD > 0:
+            alines.append(f"file '{silence.name}'")
         hold = 0.0
         if s.get("sfx") == "sneeze" or any(a.get("action") == "sneeze" for a in s.get("actions", [])):
             hold = max(0.0, 1.6 - seg)
         if i == len(ep["shots"]) - 1:
-            hold += 0.9 if FORMAT == "mystery" else 0.6
+            hold += 0.5 if FORMAT == "mystery" else 0.6
         if hold > 0.01:
             extra = work / f"hold_{i:02d}.wav"
             ff("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{hold:.3f}", str(extra))
