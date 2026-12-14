@@ -25,7 +25,7 @@ from shorts import voice  # noqa: E402
 
 HISTORY = ROOT / "state" / "history.json"
 FONTS = ROOT / "assets" / "fonts"
-FPS, RES = 24, (648, 1152)
+FPS, RES = 24, (576, 1024)
 W, H = 1080, 1920
 FORMAT = os.environ.get("SHORTS_FORMAT", "mystery")  # mystery (cinematic stories) | comedy (office one-rule)
 if FORMAT == "mystery":
