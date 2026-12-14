@@ -55,7 +55,7 @@ def _set(obj, attr, val):
         pass
 
 
-_set(sc.eevee, "taa_render_samples", SB.get("taa", 6))
+_set(sc.eevee, "taa_render_samples", SB.get("taa", 5))
 _set(sc.eevee, "use_soft_shadows", True)
 _set(sc.eevee, "use_gtao", True)
 _set(sc.eevee, "gtao_distance", 1.2)
@@ -332,7 +332,7 @@ if CINEMA:
     _set(sc.eevee, "volumetric_start", 0.5)
     _set(sc.eevee, "volumetric_end", 70.0)
     _set(sc.eevee, "volumetric_tile_size", "8")
-    _set(sc.eevee, "volumetric_samples", 32)
+    _set(sc.eevee, "volumetric_samples", 16)
     _set(sc.eevee, "use_volumetric_shadows", False)
     _set(sc.view_settings, "look", "High Contrast")
 
