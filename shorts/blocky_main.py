@@ -27,8 +27,13 @@ HISTORY = ROOT / "state" / "history.json"
 FONTS = ROOT / "assets" / "fonts"
 FPS, RES = 24, (648, 1152)
 W, H = 1080, 1920
-NARRATOR = {"voice": "hi-IN-MadhurNeural", "rate": "+18%", "pitch": "+0Hz"}
-PAD = 0.12  # silence after each line
+FORMAT = os.environ.get("SHORTS_FORMAT", "mystery")  # mystery (cinematic stories) | comedy (office one-rule)
+if FORMAT == "mystery":
+    NARRATOR = {"voice": "hi-IN-MadhurNeural", "rate": "+4%", "pitch": "-2Hz"}
+    PAD = 0.28  # pauses build tension
+else:
+    NARRATOR = {"voice": "hi-IN-MadhurNeural", "rate": "+18%", "pitch": "+0Hz"}
+    PAD = 0.12  # silence after each line
 
 DEMO = {
     "job": "slowest typer becomes CEO (demo)",
@@ -57,6 +62,26 @@ DEMO = {
          "talking": None, "crowd": "laugh", "sfx": "boing", "shake": False},
     ],
 }
+
+
+MYSTERY_DEMO = {
+    "job": "doors that open once a year (demo)", "yt_title": "The Green Doors 🚪 #shorts",
+    "description": "Demo.", "tags": ["demo"], "set": "grand_hall", "extras": 70,
+    "characters": [{"id": "me", "shirt": "#2b2b2b", "pants": "#5d6b7a", "hair": "#d8c9a0"}],
+    "shots": [
+        {"line": "Hamare shehar mein do darwaze hain.", "line_hi": "हमारे शहर में दो दरवाज़े हैं।", "highlight": "darwaze",
+         "camera": "establishing", "focus": "me", "crowd": "still", "events": [], "sfx": "rumble"},
+        {"line": "Saal mein sirf ek baar khulte hain.", "line_hi": "साल में सिर्फ एक बार खुलते हैं।", "highlight": "ek",
+         "camera": "behind", "focus": "me", "actions": [{"char": "me", "action": "walk_forward"}], "crowd": "murmur"},
+        {"line": "Aur jo andar jaata hai, woh wapas nahi aata.", "line_hi": "और जो अंदर जाता है, वो वापस नहीं आता।",
+         "highlight": "wapas", "camera": "landmark", "focus": "me", "crowd": "still", "sfx": "creak"},
+        {"line": "Is saal, unhone mera naam pukara.", "line_hi": "इस साल, उन्होंने मेरा नाम पुकारा।", "highlight": "naam",
+         "camera": "face", "focus": "me", "actions": [{"char": "me", "action": "freeze"}], "crowd": "turn", "sfx": "sting"},
+        {"line": "Darwaze khule... aur andar se roshni aayi.", "line_hi": "दरवाज़े खुले... और अंदर से रोशनी आई।",
+         "highlight": "roshni", "camera": "landmark", "focus": "me", "events": ["doors_open"], "sfx": "boom", "shake": True},
+        {"line": "Main mud kar dekha... sab gayab the.", "line_hi": "मैं मुड़ कर देखा... सब गायब थे।", "highlight": "gayab",
+         "camera": "crowd", "focus": "me", "events": ["crowd_vanish", "lights_out"], "sfx": "static"},
+    ]}
 
 
 def ff(*a, cwd=None):
@@ -96,6 +121,7 @@ WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,Montserrat ExtraBold,98,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,7,3,2,70,70,700,1
+Style: CapM,Montserrat ExtraBold,78,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,6,2,2,70,70,560,1
 Style: StickRed,Montserrat ExtraBold,100,&H002323D8,&H002323D8,&H002323D8,&H002323D8,0,0,0,0,100,100,1,0,3,30,0,8,60,60,330,1
 Style: StickWhite,Montserrat ExtraBold,100,&H002323D8,&H002323D8,&H00FFFFFF,&H00FFFFFF,0,0,0,0,100,100,1,0,3,19,0,8,60,60,330,1
 
@@ -105,30 +131,32 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     ev = []
     st, en = 0.15, min(2.8, total)
     words = sticker.split()
+    style = "CapM" if not sticker else "Cap"
     sticker_txt = (esc(" ".join(words[: (len(words) + 1) // 2])) + "\\N" + esc(" ".join(words[(len(words) + 1) // 2:]))
                    if len(words) > 2 else esc(sticker))
     pop = "\\fscx40\\fscy40\\t(0,140,\\fscx112\\fscy112)\\t(140,220,\\fscx100\\fscy100)\\frz4"
-    ev.append(f"Dialogue: 2,{ts(st)},{ts(en)},StickRed,,0,0,0,,{{{pop}}}{sticker_txt}")
-    ev.append(f"Dialogue: 3,{ts(st)},{ts(en)},StickWhite,,0,0,0,,{{{pop}}}{sticker_txt}")
+    if sticker:
+        ev.append(f"Dialogue: 2,{ts(st)},{ts(en)},StickRed,,0,0,0,,{{{pop}}}{sticker_txt}")
+        ev.append(f"Dialogue: 3,{ts(st)},{ts(en)},StickWhite,,0,0,0,,{{{pop}}}{sticker_txt}")
     for s in shots:
         hl = s.get("highlight", "").lower()
         ws = [dict(w, start=w["start"] + s["t0"], end=w["end"] + s["t0"]) for w in s["cap_words"]]
         chunks, cur = [], []
         for w in ws:
             cur.append(w)
-            if len(cur) == 3 or w["text"].endswith((",", ".", "!", "?", ":")):
+            if len(cur) == (2 if style == "CapM" else 3) or w["text"].endswith((",", ".", "!", "?", ":", "…")):
                 chunks.append(cur)
                 cur = []
         if cur:
             chunks.append(cur)
         for i, ch in enumerate(chunks):
             start = ch[0]["start"]
-            end = chunks[i + 1][0]["start"] if i + 1 < len(chunks) else s["t1"]
+            end = chunks[i + 1][0]["start"] if i + 1 < len(chunks) else min(s["t1"], ch[-1]["end"] + 0.35)
             parts = []
             for w in ch:
                 t = esc(w["text"])
                 parts.append(f"{{\\c&H0000D7FF&}}{t}{{\\c&H00FFFFFF&}}" if w["text"].strip(" ,.!?:").lower() == hl and hl else t)
-            ev.append(f"Dialogue: 0,{ts(start)},{ts(end)},Cap,,0,0,0,,{{\\fscx85\\fscy85\\t(0,90,\\fscx100\\fscy100)}}{' '.join(parts)}")
+            ev.append(f"Dialogue: 0,{ts(start)},{ts(end)},{style},,0,0,0,,{{\\fscx85\\fscy85\\t(0,90,\\fscx100\\fscy100)}}{' '.join(parts)}")
     out.write_text(head + "\n".join(ev) + "\n", encoding="utf-8")
     return out
 
@@ -147,12 +175,13 @@ def sfx_track(shots, total, work: Path) -> Path:
         seg = x[: max(len(track) - i, 0)]
         track[i:i + len(seg)] += seg * gain
 
-    place("pop", 0.15, 0.5)
+    if FORMAT != "mystery":
+        place("pop", 0.15, 0.5)
     for s in shots:
         if s["sfx"] == "sneeze":
             place("sneeze", s["t0"] + (s["t1"] - s["t0"]) * 0.45 - 0.35, 0.8)
         elif s["sfx"] != "none":
-            place(s["sfx"], s["t0"], 0.5)
+            place(s["sfx"], s["t0"], {"sting": 0.85, "rumble": 0.7, "heartbeat": 0.8}.get(s["sfx"], 0.5))
     track = np.clip(track, -1, 1)
     out = work / "sfx.wav"
     with wave.open(str(out), "wb") as w:
@@ -176,7 +205,13 @@ def main() -> int:
 
     if args.demo:
         os.environ.setdefault("TTS_ENGINE", "espeak")
-        ep = json.loads(json.dumps(DEMO))
+        ep = json.loads(json.dumps(MYSTERY_DEMO if FORMAT == "mystery" else DEMO))
+        if FORMAT == "mystery":
+            from shorts.mystery import clean
+            clean(ep)
+    elif FORMAT == "mystery":
+        from shorts.mystery import write_mystery
+        ep = write_mystery([h["job"] for h in history])
     else:
         from shorts.story import write_story
         ep = write_story([h["job"] for h in history])
@@ -198,7 +233,7 @@ def main() -> int:
         if s.get("sfx") == "sneeze" or any(a.get("action") == "sneeze" for a in s.get("actions", [])):
             hold = max(0.0, 1.6 - seg)
         if i == len(ep["shots"]) - 1:
-            hold += 0.6
+            hold += 1.4 if FORMAT == "mystery" else 0.6
         if hold > 0.01:
             extra = work / f"hold_{i:02d}.wav"
             ff("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{hold:.3f}", str(extra))
@@ -211,9 +246,9 @@ def main() -> int:
     ff("-f", "concat", "-safe", "0", "-i", "voice.txt", "voice.wav", cwd=work)
     print(f"[2/5] Voice ready, {total:.1f}s", flush=True)
 
-    sb = {"fps": FPS, "res": list(RES), "set": ep["set"], "extras": ep.get("extras", 4),
+    sb = {"fps": FPS, "res": list(RES), "set": ep["set"], "extras": ep.get("extras", 4), "mode": ep.get("mode", ""),
           "seed": random.randint(1, 10**6), "characters": ep["characters"],
-          "shots": [{k: s.get(k) for k in ("camera", "focus", "actions", "talking", "crowd", "shake")}
+          "shots": [{k: s.get(k) for k in ("camera", "focus", "actions", "talking", "crowd", "shake", "events")}
                     | {"start": s["t0"], "end": s["t1"]} for s in ep["shots"]]}
     (work / "storyboard.json").write_text(json.dumps(sb, ensure_ascii=False, indent=1))
     frames = work / "frames"
@@ -229,13 +264,18 @@ def main() -> int:
 
     ass = build_ass(ep["shots"], total, ep["sticker_text"], work / "captions.ass")
     fx = sfx_track(ep["shots"], total, work)
-    bgm = music_mod.pick_music(total + 1, work / "music.wav", ROOT / "assets" / "music")
+    if FORMAT == "mystery":
+        bgm, mvol = music_mod.dark_drone(total + 1, work / "music.wav"), 0.30
+        look = "eq=contrast=1.06:saturation=0.85,vignette=PI/4.5,noise=alls=7:allf=t,"
+    else:
+        bgm, mvol = music_mod.pick_music(total + 1, work / "music.wav", ROOT / "assets" / "music"), 0.10
+        look = ""
     out = (ROOT / "out" / f"{stamp}.mp4").resolve()
     ff("-framerate", str(FPS), "-i", "frames/%04d.png", "-i", "voice.wav", "-i", "sfx.wav",
        "-stream_loop", "-1", "-i", str(Path(bgm).resolve()),
        "-filter_complex",
-       f"[0:v]scale={W}:{H}:flags=lanczos,ass=captions.ass:fontsdir={FONTS}[v];"
-       f"[1:a]volume=1.7,apad[vo];[2:a]apad[fx];[3:a]volume=0.10[mu];"
+       f"[0:v]scale={W}:{H}:flags=lanczos,{look}ass=captions.ass:fontsdir={FONTS}[v];"
+       f"[1:a]volume=1.7,apad[vo];[2:a]apad[fx];[3:a]volume={mvol}[mu];"
        f"[vo][fx][mu]amix=inputs=3:duration=first:normalize=0,"
        f"afade=t=out:st={max(total - 0.5, 0):.2f}:d=0.5,loudnorm=I=-14:TP=-1.5[a]",
        "-map", "[v]", "-map", "[a]", "-t", f"{total:.2f}",
@@ -244,7 +284,7 @@ def main() -> int:
     (work / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
     print(f"[4/5] Rendered {out} ({total:.1f}s)", flush=True)
 
-    entry = {"time": stamp, "job": ep["job"], "title": ep["yt_title"], "format": "blocky"}
+    entry = {"time": stamp, "job": ep["job"], "title": ep["yt_title"], "format": FORMAT}
     if args.no_upload or args.demo:
         print("[5/5] Upload skipped", flush=True)
         if not args.demo:
@@ -252,7 +292,7 @@ def main() -> int:
             HISTORY.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n")
         return 0
     from shorts.upload import upload
-    desc = ep["description"] + "\n\nAI-written, computer-animated comedy. Characters are fictional."
+    desc = ep["description"] + "\n\nAI-written, computer-animated fictional story."
     res = upload(str(out), ep["yt_title"], desc, ep.get("tags", []), privacy=args.privacy)
     entry.update(video_id=res["id"], privacy=res["privacy"])
     history.append(entry)

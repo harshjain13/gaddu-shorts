@@ -78,7 +78,58 @@ def crowd():
     return x * np.sin(np.pi * t / t[-1])
 
 
-FX = {"whoosh": whoosh, "boom": boom, "pop": pop, "ding": ding, "scratch": scratch, "boing": boing,
+def rumble():
+    n = int(2.2 * SR)
+    t = np.arange(n) / SR
+    x = _lowpass(np.random.uniform(-1, 1, n), 220) * 6 + np.sin(2 * np.pi * 38 * t) * 0.6
+    return x * np.sin(np.pi * t / t[-1]) ** 1.5
+
+
+def heartbeat():
+    out = []
+    for _ in range(3):
+        for gap, g in ((0.22, 1.0), (0.62, 0.7)):
+            n = int(gap * SR)
+            t = np.arange(n) / SR
+            out.append(np.sin(2 * np.pi * (55 * np.exp(-t * 8) + 40) * t) * _env(n, 0.003, 0.07) * g)
+    return np.concatenate(out)
+
+
+def creak():
+    n = int(1.1 * SR)
+    t = np.arange(n) / SR
+    f = 140 + 60 * np.sin(2 * np.pi * 0.9 * t) + 25 * np.sin(2 * np.pi * 7 * t)
+    saw = 2 * ((np.cumsum(f) / SR) % 1.0) - 1
+    grit = (np.random.uniform(0, 1, n) < 0.02) * 1.0
+    return (_lowpass(saw, 6) * 0.7 + _lowpass(grit, 4) * 0.6) * np.sin(np.pi * t / t[-1])
+
+
+def sting():
+    n = int(2.0 * SR)
+    t = np.arange(n) / SR
+    x = sum(np.sin(2 * np.pi * f * t + i) for i, f in enumerate((233.1, 246.9, 349.2, 466.2, 493.9)))
+    hit = np.sin(2 * np.pi * (60 * np.exp(-t * 5) + 32) * t) * 1.5
+    return (x * 0.35 + hit) * _env(n, 0.004, 0.7)
+
+
+def knock():
+    out = []
+    for gap in (0.32, 0.32, 0.6):
+        n = int(gap * SR)
+        t = np.arange(n) / SR
+        out.append((np.sin(2 * np.pi * 110 * t) + _lowpass(np.random.uniform(-1, 1, n), 6) * 0.7) * _env(n, 0.001, 0.03))
+    return np.concatenate(out)
+
+
+def static():
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    x = np.random.uniform(-1, 1, n) * (np.random.uniform(0, 1, n // 400 + 1).repeat(400)[:n] > 0.35)
+    return x * 0.6 * np.sin(np.pi * t / t[-1])
+
+
+FX = {"rumble": rumble, "heartbeat": heartbeat, "creak": creak, "sting": sting, "knock": knock, "static": static,
+      "whoosh": whoosh, "boom": boom, "pop": pop, "ding": ding, "scratch": scratch, "boing": boing,
       "sneeze": sneeze, "crowd": crowd}
 
 

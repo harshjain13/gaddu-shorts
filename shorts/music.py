@@ -78,6 +78,40 @@ def synth_beat(seconds: float, out: Path, seed: int | None = None) -> Path:
     return out
 
 
+def dark_drone(seconds: float, out: Path, seed: int | None = None) -> Path:
+    """Slow, dark ambient bed: detuned low drones, wind, and a sparse minor piano-like motif."""
+    rng = np.random.default_rng(seed)
+    n = int((seconds + 1) * SR)
+    t = np.arange(n) / SR
+    root = rng.choice([55.0, 58.27, 61.74, 49.0])
+    lfo = 0.5 + 0.5 * np.sin(2 * np.pi * 0.07 * t)
+    x = np.zeros(n)
+    for mult, g in ((1, 0.5), (1.5, 0.22), (2, 0.18), (2.4, 0.08)):
+        f = root * mult
+        x += g * (np.sin(2 * np.pi * f * t) + np.sin(2 * np.pi * (f * 1.004) * t + 1.3)) * (0.6 + 0.4 * lfo)
+    wind = np.convolve(rng.uniform(-1, 1, n), np.ones(160) / 160, mode="same") * 7
+    x += wind * (0.4 + 0.6 * (0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * t + 2)))
+    scale = [1, 1.189, 1.335, 1.498, 1.587, 2]  # natural minor-ish
+    beat = 2.6
+    k = 0.0
+    while k < seconds - 1:
+        if rng.random() < 0.7:
+            f = root * 4 * scale[rng.integers(len(scale))]
+            i, m = int(k * SR), int(2.4 * SR)
+            tt = np.arange(min(m, n - i)) / SR
+            x[i:i + len(tt)] += (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(4 * np.pi * f * tt)) * np.exp(-tt * 1.6) * 0.35
+        k += beat * rng.choice([1, 1, 0.5, 1.5])
+    fade = np.minimum(1, np.minimum(t / 1.5, (t[-1] - t) / 1.5))
+    x = x * fade
+    x = x / max(np.abs(x).max(), 1e-6) * 0.8
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((x * 32767).astype(np.int16).tobytes())
+    return out
+
+
 def pick_music(seconds: float, out: Path, music_dir: Path) -> Path:
     tracks = [p for p in music_dir.glob("*") if p.suffix.lower() in (".mp3", ".wav", ".m4a")] if music_dir.exists() else []
     if tracks:
