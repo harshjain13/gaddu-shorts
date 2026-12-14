@@ -78,21 +78,21 @@ def synth_beat(seconds: float, out: Path, seed: int | None = None) -> Path:
     return out
 
 
-def dark_drone(seconds: float, out: Path, seed: int | None = None) -> Path:
+def dark_drone(seconds: float, out: Path, seed: int | None = None, warm: bool = False) -> Path:
     """Slow, dark ambient bed: detuned low drones, wind, and a sparse minor piano-like motif."""
     rng = np.random.default_rng(seed)
     n = int((seconds + 1) * SR)
     t = np.arange(n) / SR
-    root = rng.choice([55.0, 58.27, 61.74, 49.0])
+    root = rng.choice([65.41, 73.42, 87.31]) if warm else rng.choice([55.0, 58.27, 61.74, 49.0])
     lfo = 0.5 + 0.5 * np.sin(2 * np.pi * 0.07 * t)
     x = np.zeros(n)
     for mult, g in ((1, 0.5), (1.5, 0.22), (2, 0.18), (2.4, 0.08)):
         f = root * mult
         x += g * (np.sin(2 * np.pi * f * t) + np.sin(2 * np.pi * (f * 1.004) * t + 1.3)) * (0.6 + 0.4 * lfo)
     wind = np.convolve(rng.uniform(-1, 1, n), np.ones(160) / 160, mode="same") * 7
-    x += wind * (0.4 + 0.6 * (0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * t + 2)))
-    scale = [1, 1.189, 1.335, 1.498, 1.587, 2]  # natural minor-ish
-    beat = 2.6
+    x += wind * (0.4 + 0.6 * (0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * t + 2))) * (0.25 if warm else 1.0)
+    scale = [1, 1.125, 1.26, 1.498, 1.682, 2] if warm else [1, 1.189, 1.335, 1.498, 1.587, 2]
+    beat = 1.3 if warm else 2.6
     k = 0.0
     while k < seconds - 1:
         if rng.random() < 0.7:

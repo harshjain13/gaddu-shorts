@@ -211,7 +211,9 @@ def main() -> int:
             clean(ep)
     elif FORMAT == "mystery":
         from shorts.mystery import write_mystery
-        ep = write_mystery([h["job"] for h in history])
+        tone = os.environ.get("SHORTS_TONE") or ["mystery", "heartwarming", "mystery", "funny"][
+            sum(1 for h in history if h.get("format") == "mystery") % 4]
+        ep = write_mystery([h["job"] for h in history], tone)
     else:
         from shorts.story import write_story
         ep = write_story([h["job"] for h in history])
@@ -247,6 +249,7 @@ def main() -> int:
     print(f"[2/5] Voice ready, {total:.1f}s", flush=True)
 
     sb = {"fps": FPS, "res": list(RES), "set": ep["set"], "extras": ep.get("extras", 4), "mode": ep.get("mode", ""),
+          "signs": ep.get("signs", []),
           "seed": random.randint(1, 10**6), "characters": ep["characters"],
           "shots": [{k: s.get(k) for k in ("camera", "focus", "actions", "talking", "crowd", "shake", "events")}
                     | {"start": s["t0"], "end": s["t1"]} for s in ep["shots"]]}
@@ -265,8 +268,10 @@ def main() -> int:
     ass = build_ass(ep["shots"], total, ep["sticker_text"], work / "captions.ass")
     fx = sfx_track(ep["shots"], total, work)
     if FORMAT == "mystery":
-        bgm, mvol = music_mod.dark_drone(total + 1, work / "music.wav"), 0.30
-        look = "eq=contrast=1.06:saturation=0.85,vignette=PI/4.5,noise=alls=7:allf=t,"
+        warm = ep.get("tone") in ("heartwarming", "funny")
+        bgm, mvol = music_mod.dark_drone(total + 1, work / "music.wav", warm=warm), 0.26
+        look = ("eq=saturation=1.08,vignette=PI/6," if warm
+                else "eq=contrast=1.06:saturation=0.85,vignette=PI/4.5,noise=alls=3:allf=t,")
     else:
         bgm, mvol = music_mod.pick_music(total + 1, work / "music.wav", ROOT / "assets" / "music"), 0.10
         look = ""
@@ -279,7 +284,7 @@ def main() -> int:
        f"[vo][fx][mu]amix=inputs=3:duration=first:normalize=0,"
        f"afade=t=out:st={max(total - 0.5, 0):.2f}:d=0.5,loudnorm=I=-14:TP=-1.5[a]",
        "-map", "[v]", "-map", "[a]", "-t", f"{total:.2f}",
-       "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30",
+       "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-pix_fmt", "yuv420p", "-r", "30",
        "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-movflags", "+faststart", str(out), cwd=work)
     (work / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
     print(f"[4/5] Rendered {out} ({total:.1f}s)", flush=True)

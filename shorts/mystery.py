@@ -9,6 +9,8 @@ import requests
 from shorts.writer import API, _pick_model
 
 SETS = {
+    "town": "a bright, sunny, colourful town square: shops with signs (you name them) around a tall clock tower, "
+            "lots of townspeople. Use this for heartwarming and funny stories",
     "grand_hall": "a giant dark concrete hall with two huge green doors, a crowd of people waiting in front of them",
     "corridor": "a long, narrow concrete corridor with flickering ceiling lamps and a red door at the very end",
     "forest": "a foggy forest at night, a dirt path leading to a small cabin with one glowing window",
@@ -23,12 +25,22 @@ CROWD = ["still", "murmur", "turn", "face_away", "panic", "kneel", "walk"]
 EVENTS = ["doors_open", "glow", "glow_off", "lights_flicker", "lights_out", "lights_on", "figure", "figure_close",
           "figure_gone", "crowd_vanish"]
 SFX = ["none", "rumble", "heartbeat", "creak", "sting", "whoosh", "boom", "knock", "static"]
-CROWD_SETS = ("grand_hall", "school_hall")
+CROWD_SETS = ("grand_hall", "school_hall", "town")
+TONES = {
+    "mystery": "MYSTERY: creepy-mysterious, quiet rising dread, a chilling or mind-bending twist. Use a dark place.",
+    "heartwarming": "HEARTWARMING: a sweet, slightly magical story (like a fairy tale or a strange town tradition) "
+                    "with an emotional twist that makes people say 'part 2?'. Use the town.",
+    "funny": "DESI FUNNY: a relatable Indian everyday situation told totally seriously as an epic legend "
+             "(e.g. the friend who never bathes in winter is secretly saving the planet), with an absurd twist. "
+             "Use the town or any place that fits.",
+}
 
-PROMPT = """You write viral, cinematic MYSTERY YouTube Shorts for Indian viewers, animated with simple blocky
+PROMPT = """You write viral, cinematic STORY YouTube Shorts for Indian viewers, animated with simple blocky
 Roblox-like 3D characters. The style: one calm narrator tells a short first-person story ("main", "hum", "mere") about
-a strange place with a strange rule or mystery. Like the hugely popular "Roblox story" Shorts: a hook in the first
-line, quiet rising dread, a reveal, and a twist ending that makes people rewatch and comment their theory.
+a place with one strange rule, tradition or mystery. Like the hugely popular "Roblox story" Shorts: a hook in the
+first line, a world that feels real, a reveal, and a twist ending that makes people rewatch and comment.
+
+THIS EPISODE'S TONE: {tone}
 
 Available places (pick ONE that fits your story):
 {sets}
@@ -38,12 +50,13 @@ RECENT EPISODES (do NOT repeat these premises):
 
 Write ONE new episode. Requirements:
 - 9-13 shots. Total narration 80-115 words (about 32-42 seconds). Short sentences. Each shot is one line.
-- Narration in natural, casual Hinglish (Roman script), first person, calm and serious, never jokey.
+- Narration in natural, casual Hinglish (Roman script), first person, calm storyteller voice (even funny stories
+  are told with a straight face).
   e.g. "Hamare school mein ek darwaza tha... jo kabhi nahi khulta tha."
 - Shot 1 = the HOOK: one strange fact that makes people stop scrolling. Shots 2-4 set the rule/mystery.
   Middle shots build dread with small specific details. Second-last shot = the reveal.
   Last shot = a twist line (short, chilling or bittersweet) that recontextualises everything.
-- Spooky-mysterious but safe for all ages: no gore, no violence, no death of real people, no religion, no gods,
+- Safe for all ages: no gore, no violence, no death of real people, no religion, no gods,
   no ghosts named after real legends, no politics, no real brands or places. Original story only.
 - For every shot give "line_hi": the SAME words in Devanagari, word-for-word, with exactly the same number of
   words as "line" (only used for the text-to-speech voice).
@@ -72,6 +85,7 @@ Return ONLY JSON:
   "tags": ["8-12 tags"],
   "set": "grand_hall",
   "extras": 60,
+  "signs": ["3 short shop names in English CAPS for the town, e.g. BAKERY"],
   "characters": [{{"id": "me", "shirt": "#2b2b2b", "pants": "#5d6b7a", "hair": "#1b1b1b", "facing": "away"}}],
   "shots": [{{"line": "Hamare shehar mein ek darwaza hai...", "line_hi": "हमारे शहर में एक दरवाज़ा है...",
              "highlight": "darwaza", "camera": "establishing", "focus": "me", "actions": [], "crowd": "still",
@@ -82,10 +96,10 @@ Return ONLY JSON:
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
-def write_mystery(recent: list[str]) -> dict:
+def write_mystery(recent: list[str], tone: str = "mystery") -> dict:
     key = os.environ["GEMINI_API_KEY"]
     model = _pick_model(key)
-    prompt = PROMPT.format(sets="\n".join(f"- {k}: {v}" for k, v in SETS.items()),
+    prompt = PROMPT.format(tone=TONES.get(tone, TONES["mystery"]), sets="\n".join(f"- {k}: {v}" for k, v in SETS.items()),
                            recent="\n".join(f"- {r}" for r in recent[-60:]) or "- (none yet)",
                            cameras="|".join(CAMERAS), actions="|".join(ACTIONS), crowd="|".join(CROWD),
                            events="|".join(EVENTS), sfx="|".join(SFX), crowd_sets=", ".join(CROWD_SETS))
@@ -109,6 +123,7 @@ def write_mystery(recent: list[str]) -> dict:
             ep = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
             clean(ep)
             ep["_model"] = model
+            ep["tone"] = tone
             return ep
         except Exception as e:
             err = repr(e)
@@ -174,3 +189,5 @@ def clean(ep: dict) -> None:
         t = t[:85] + " #shorts"
     ep["yt_title"] = t[:100]
     ep["sticker_text"] = ""
+    ep["signs"] = [re.sub(r"[^A-Z0-9 ]", "", str(x).upper())[:12] for x in (ep.get("signs") or [])
+                   if isinstance(x, str)][:6]

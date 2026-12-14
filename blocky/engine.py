@@ -389,7 +389,7 @@ def set_grand_hall():
         LANDMARK["doors"].append((parts, 1 if x > 0 else -1))
     box("frame", (11, 0.6, 0.8), (0, 24.2, 15.4), "#2b2d31")
     LANDMARK["behind"] = box("beyond", (10, 0.2, 15), (0, 25.6, 7.5), "#fff3d6", emit=0.0)
-    box("leak", (0.12, 0.05, 15), (0, 23.98, 7.5), "#fff3d6", emit=4.0)
+    LANDMARK["leak"] = box("leak", (0.12, 0.05, 15), (0, 23.98, 7.5), "#fff3d6", emit=4.0)
     light("AREA", (0, 14, 18), 2500, "#bfd0e6", 10, rot=(-0.9, 0, 0))
     LANDMARK["glow"].append(LANDMARK["behind"])
     LANDMARK["loc"] = (0, 24, 7.5)
@@ -531,7 +531,97 @@ def set_backrooms():
     LANDMARK["loc"] = (0, 32, 1.6)
 
 
-SETS.update({"grand_hall": set_grand_hall, "corridor": set_corridor, "forest": set_forest, "shore": set_shore,
+def sign(text, loc, rot, size=0.9, color="#ffffff"):
+    cu = bpy.data.curves.new("sign", "FONT")
+    cu.body = text[:14].upper()
+    cu.align_x = "CENTER"
+    cu.align_y = "CENTER"
+    cu.size = size
+    cu.extrude = 0.03
+    o = bpy.data.objects.new("signtxt", cu)
+    sc.collection.objects.link(o)
+    o.location = loc
+    o.rotation_euler = rot
+    o.data.materials.append(mat(color, 0.5))
+    return o
+
+
+BRIGHT = {"v": False}
+
+
+def shop(x, y, face, name, col):
+    """A two-storey shop; face = direction its front looks: 'x+', 'x-' or 'y-'."""
+    w, d, h = 6.0, 5.0, 7.5
+    if face == "y-":
+        box("shop", (w, d, h), (x, y, h / 2), col, grunge=0.35)
+        box("roof", (w + 0.6, d + 0.6, 0.8), (x, y, h + 0.4), "#9c3b2e", grunge=0.4)
+        fy = y - d / 2 - 0.02
+        box("door", (1.4, 0.1, 2.4), (x, fy, 1.2), "#5a3a22")
+        for wx in (-1.9, 1.9):
+            box("win", (1.4, 0.1, 1.4), (x + wx, fy, 1.6), "#bfe6ff", emit=0.4)
+            box("win2", (1.2, 0.1, 1.2), (x + wx, fy, 5.2), "#bfe6ff", emit=0.3)
+        for i in range(8):
+            box("awn", (0.75, 1.0, 0.12), (x - 2.62 + i * 0.75, fy - 0.45, 3.1), "#d94b3b" if i % 2 else "#f4efe6",
+                rot=(0.35, 0, 0))
+        box("board", (4.2, 0.12, 0.9), (x, fy - 0.05, 3.9), "#2b2420")
+        sign(name, (x, fy - 0.14, 3.9), (PI / 2, 0, 0), 0.62, "#ffe9a8")
+    else:
+        sgn = 1 if face == "x+" else -1
+        box("shop", (d, w, h), (x, y, h / 2), col, grunge=0.35)
+        box("roof", (d + 0.6, w + 0.6, 0.8), (x, y, h + 0.4), "#9c3b2e", grunge=0.4)
+        fx = x + sgn * (d / 2 + 0.02)
+        box("door", (0.1, 1.4, 2.4), (fx, y, 1.2), "#5a3a22")
+        for wy in (-1.9, 1.9):
+            box("win", (0.1, 1.4, 1.4), (fx, y + wy, 1.6), "#bfe6ff", emit=0.4)
+            box("win2", (0.1, 1.2, 1.2), (fx, y + wy, 5.2), "#bfe6ff", emit=0.3)
+        for i in range(8):
+            box("awn", (1.0, 0.75, 0.12), (fx + sgn * 0.45, y - 2.62 + i * 0.75, 3.1),
+                "#3b6fd9" if i % 2 else "#f4efe6", rot=(0, -0.35 * sgn, 0))
+        box("board", (0.12, 4.2, 0.9), (fx + sgn * 0.05, y, 3.9), "#2b2420")
+        sign(name, (fx + sgn * 0.14, y, 3.9), (PI / 2, 0, sgn * PI / 2), 0.62, "#ffe9a8")
+
+
+def set_town():
+    global CROWD_ZONE
+    BRIGHT["v"] = True
+    _set(sc.view_settings, "look", "Medium High Contrast")
+    world("#9fcfff", 0.35)
+    _set(sc.eevee, "use_bloom", False)
+    nt = sc.world.node_tree  # camera sees a bright sky; the scene is lit more softly
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    sky = nt.nodes.new("ShaderNodeBackground")
+    sky.inputs[0].default_value = hexcol("#7fc0ff")
+    sky.inputs[1].default_value = 1.0
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0])
+    nt.links.new(nt.nodes["Background"].outputs[0], mix.inputs[1])
+    nt.links.new(sky.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], nt.nodes["World Output"].inputs["Surface"])
+    box("ground", (120, 120, 0.2), (0, 10, -0.1), "#8fae6a", rough=0.9, grunge=0.5)
+    box("plaza", (18, 30, 0.04), (0, 10, 0.01), "#c2b59f", rough=0.8, grunge=0.45)
+    names = (SB.get("signs") or []) + ["BAKERY", "CHAI", "BOOKS", "TOYS", "SWEETS", "TAILOR"]
+    cols = ["#f2c14e", "#9ad1a8", "#f28f79", "#a7c7e7", "#e6b0d6", "#f6e3b4"]
+    for i, y in enumerate((2, 10, 18)):
+        shop(-11.5, y, "x+", names[i * 2], cols[i * 2])
+        shop(11.5, y, "x-", names[i * 2 + 1], cols[i * 2 + 1])
+    box("tower", (5, 5, 20), (0, 30, 10), "#c9a77c", grunge=0.8)
+    box("towertop", (6, 6, 1.2), (0, 30, 20.6), "#9c3b2e")
+    box("spire", (3.6, 3.6, 3.6), (0, 30, 23), "#9c3b2e", rot=(0, 0, PI / 4))
+    face = box("clock", (3.2, 0.2, 3.2), (0, 27.4, 15), "#fffaf0", emit=0.3)
+    box("hand1", (0.2, 0.1, 1.3), (0, 27.25, 15.5), "#1b1b1b")
+    box("hand2", (1.0, 0.1, 0.2), (0.45, 27.25, 15), "#1b1b1b")
+    box("towerdoor", (1.8, 0.1, 3), (0, 27.45, 1.5), "#5a3a22")
+    LANDMARK["glow"].append(face)
+    LANDMARK["loc"] = (0, 27.5, 9)
+    for x in (-6, 6):
+        for y in (4, 14):
+            box("tree_t", (0.5, 0.5, 2.6), (x, y, 1.3), "#6b4a2a")
+            box("tree_l", (2.4, 2.4, 2.2), (x, y, 3.4), "#5fae5a", grunge=0.4)
+    sun((0.8, 0.15, 0.6), 2.4).data.color = hexcol("#fff3dc")[:3]
+    CROWD_ZONE = (-8, 8, 2.0, 18.0)
+
+
+SETS.update({"town": set_town, "grand_hall": set_grand_hall, "corridor": set_corridor, "forest": set_forest, "shore": set_shore,
              "school_hall": set_school_hall, "backrooms": set_backrooms})
 SETS.get(SB.get("set"), set_office)()
 
@@ -830,7 +920,8 @@ class Walker:
         self.root.rotation_mode = "XYZ"
         self.root.rotation_euler = (0, 0, PI)
         skin = rng.choice(["skin_yellow", "skin_light", "skin_tan", "skin_brown"])
-        shirt = rng.choice(["#2b2b2b", "#3c4a5c", "#5a3d3d", "#2f4a3a", "#6b6b6b", "#c9c9c9", "#7a5a2a", "#253552",
+        shirt = rng.choice(["#e05a47", "#3b82d9", "#f2c14e", "#5fae5a", "#e6e6e6", "#a46bd6", "#f28fb1",
+                            "#2fb3a6", "#f08a24"]) if BRIGHT["v"] else rng.choice(["#2b2b2b", "#3c4a5c", "#5a3d3d", "#2f4a3a", "#6b6b6b", "#c9c9c9", "#7a5a2a", "#253552",
                             "#8a2f2f", "#d6d0c2"])
         pants = rng.choice(["#1f2d4d", "#1b1b1b", "#3b3b3b", "#4a3a2a", "#5d6b7a"])
         r = self.root
@@ -1005,12 +1096,17 @@ def event(ev, f0, f1, foc):
                 d.keyframe_insert("location", frame=f0)
                 d.location[0] = x + sgn * 4.6
                 d.keyframe_insert("location", frame=max(f1 - 1, f0 + 30))
+        lk = LANDMARK.get("leak")
+        if lk:
+            lk.keyframe_insert("scale", frame=f0 + 4)
+            lk.scale = (0, 0, 0)
+            lk.keyframe_insert("scale", frame=f0 + 12)
         if BEHIND_LIGHT:
             key_energy(BEHIND_LIGHT, f0, BEHIND_LIGHT.data.energy)
             key_energy(BEHIND_LIGHT, max(f1 - 1, f0 + 30), 1800)
         for g in LANDMARK["glow"]:
             key_emit(g, f0, 0.0)
-            key_emit(g, max(f1 - 1, f0 + 30), 3.0)
+            key_emit(g, max(f1 - 1, f0 + 30), 8.0)
     elif ev == "glow":
         for g in LANDMARK["glow"]:
             key_emit(g, f0, 0.0)

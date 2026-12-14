@@ -12,6 +12,10 @@ on:
         description: "Upload to YouTube?"
         type: boolean
         default: true
+      tone:
+        description: "Story tone (blank = rotate): mystery, heartwarming or funny"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -46,6 +50,7 @@ jobs:
       - name: Make and post
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SHORTS_TONE: ${{ inputs.tone }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
