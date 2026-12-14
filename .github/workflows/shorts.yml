@@ -1,11 +1,10 @@
 name: Post a Short
 
 on:
-  # PAUSED 2026-12-14 while switching from still images to real AI video. Re-enable by uncommenting.
-  # schedule:
-  #   # Twice a day, India time 12:47 and 19:17 (cron is UTC).
-  #   - cron: "17 7 * * *"
-  #   - cron: "47 13 * * *"
+  schedule:
+    # Twice a day, India time 12:47 and 19:17 (cron is UTC). Renders take ~40 min, so posts land ~1:30 PM / 8 PM.
+    - cron: "17 7 * * *"
+    - cron: "47 13 * * *"
   workflow_dispatch:
     inputs:
       upload:
