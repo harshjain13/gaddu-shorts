@@ -21,7 +21,7 @@ def _client():
         client_id=os.environ["YT_CLIENT_ID"],
         client_secret=os.environ["YT_CLIENT_SECRET"],
         token_uri="https://oauth2.googleapis.com/token",
-        scopes=SCOPES,
+        # no scopes here: the refresh then keeps whatever the token was granted (asking for more fails)
     )
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
 
