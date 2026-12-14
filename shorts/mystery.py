@@ -90,10 +90,18 @@ def write_mystery(recent: list[str]) -> dict:
                            cameras="|".join(CAMERAS), actions="|".join(ACTIONS), crowd="|".join(CROWD),
                            events="|".join(EVENTS), sfx="|".join(SFX), crowd_sets=", ".join(CROWD_SETS))
     body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 1.0, "responseMimeType": "application/json"}}
+            "generationConfig": {"temperature": 1.0, "responseMimeType": "application/json",
+                                 "thinkingConfig": {"thinkingBudget": 3000}}}
     err = None
     for _ in range(3):
-        r = requests.post(f"{API}/models/{model}:generateContent", params={"key": key}, json=body, timeout=180)
+        try:
+            r = requests.post(f"{API}/models/{model}:generateContent", params={"key": key}, json=body, timeout=300)
+        except requests.RequestException as e:
+            err = repr(e)
+            continue
+        if r.status_code == 400 and "thinking" in r.text.lower():
+            body["generationConfig"].pop("thinkingConfig", None)
+            continue
         if r.status_code != 200:
             err = f"{r.status_code} {r.text[:300]}"
             continue
