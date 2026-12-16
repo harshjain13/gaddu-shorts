@@ -1,0 +1,20 @@
+name: Probe Reddit picker
+on:
+  push:
+    branches: [claude/project-thread-gnwk75]
+    paths: [.github/workflows/probe.yml, shorts/reddit.py]
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - run: |
+          python3 - <<'PY'
+          import sys; sys.path.insert(0, ".")
+          from shorts.reddit import candidates
+          c = candidates(set())
+          print("TOTAL", len(c))
+          for p in c[:8]:
+              print("POST", p.get("subreddit"), p.get("score"), p.get("num_comments"), len(p.get("selftext") or ""), p.get("title")[:90])
+          PY

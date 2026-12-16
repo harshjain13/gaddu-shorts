@@ -25,14 +25,17 @@ BAD = re.compile(r"\b(suicid|self.harm|rape|sexual|abus|molest|overdos|died|deat
 
 
 def _get(params: dict) -> list[dict]:
+    err = None
     for attempt in range(3):
         try:
-            r = requests.get(ARCHIVE, params=params, headers=UA, timeout=60)
+            r = requests.get(ARCHIVE, params=params, headers=UA, timeout=90)
             if r.status_code == 200 and isinstance(r.json().get("data"), list):
                 return r.json()["data"]
-        except (requests.RequestException, ValueError):
-            pass
+            err = f"{r.status_code} {r.text[:120]}"
+        except (requests.RequestException, ValueError) as e:
+            err = repr(e)[:160]
         time.sleep(3 + attempt * 4)
+    print(f"  archive: {params.get('subreddit')} failed: {err}", flush=True)
     return []
 
 
@@ -60,6 +63,7 @@ def candidates(used: set[str], days=(2, 10)) -> list[dict]:
                     or re.search(r"\b(update|meta|mod post)\b", p.get("title", ""), re.I)):
                 continue
             out.append(p)
+        print(f"  archive: r/{sub} {len(rows)} posts, {len(out)} usable so far", flush=True)
         time.sleep(1.5)
     out.sort(key=lambda p: (p.get("score") or 0) + 2 * (p.get("num_comments") or 0), reverse=True)
     return out
