@@ -9,9 +9,8 @@ jobs:
     steps:
       - run: |
           UA="linux:storyshorts-probe:v0.1"
-          for u in "https://www.reddit.com/r/AmItheAsshole/top/.rss?t=day" "https://old.reddit.com/r/AmItheAsshole/top/.rss?t=day" \
-                   "https://www.reddit.com/r/AmItheAsshole/top.json?t=day&limit=5" "https://old.reddit.com/r/tifu/top.json?t=day&limit=5" \
-                   "https://api.pullpush.io/reddit/search/submission/?subreddit=AmItheAsshole&size=3" \
-                   "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=AmItheAsshole&limit=3"; do
-            code=$(curl -s -o /tmp/b -w '%{http_code}' -A "$UA" "$u"); echo "$code $(wc -c </tmp/b) $u"; head -c 300 /tmp/b; echo; echo ---
+          for u in "https://www.reddit.com/r/AmItheAsshole/.rss" "https://www.reddit.com/r/AmItheAsshole/top.rss?t=week" \
+                   "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=AmItheAsshole&after=2026-12-10&limit=5&fields=id,title,score,created_utc,num_comments" \
+                   "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=tifu&after=2026-12-12&before=2026-12-15&limit=5&sort=desc&fields=id,title,score"; do
+            code=$(curl -s -o /tmp/b -w '%{http_code}' -A "$UA" "$u"); echo "$code $(wc -c </tmp/b) $u"; head -c 700 /tmp/b; echo; echo ---
           done
