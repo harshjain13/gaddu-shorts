@@ -42,6 +42,18 @@ def _find_ig_user(tok: str) -> str:
                 if ig.get("id"):
                     print("Instagram account:", ig.get("username"), flush=True)
                     return ig["id"]
+        # system-user tokens: Instagram accounts belong to the business portfolio, not to a Page
+        r = requests.get(f"{h}/{VER}/me/businesses", params={"access_token": tok}, timeout=30).json()
+        seen.append(r)
+        for biz in r.get("data", []):
+            for edge in ("owned_instagram_accounts", "instagram_accounts", "client_instagram_accounts"):
+                q = requests.get(f"{h}/{VER}/{biz['id']}/{edge}", params={"fields": "id,username",
+                                                                           "access_token": tok}, timeout=30).json()
+                seen.append(q)
+                for acc in q.get("data", []):
+                    if acc.get("id"):
+                        print("Instagram account:", acc.get("username"), flush=True)
+                        return acc["id"]
     # never print the token; API error bodies don't contain it
     raise RuntimeError(f"Could not find the Instagram account for this token (set IG_USER_ID). API said: "
                        f"{json.dumps(seen)[:600]}")
