@@ -3,15 +3,20 @@ name: Post a Short
 on:
   schedule:
     # GitHub sometimes delays or drops scheduled runs, so this fires every hour and the "gate" job below only
-    # lets a run through when that slot hasn't been posted yet: slot A 07-13 UTC (~1 PM IST), slot B 14-21 UTC
+    # lets a run through when that slot hasn't been posted yet. 3 posts a day: slot A 06-10 UTC (~noon IST),
+    # slot B 11-14 UTC (~5 PM IST), slot C 15-21 UTC
     # (~8 PM IST). Missed hours are made up by the next hourly run.
-    - cron: "23 7-21 * * *"
+    - cron: "23 6-21 * * *"
   workflow_dispatch:
     inputs:
       upload:
         description: "Upload to YouTube?"
         type: boolean
         default: true
+      format:
+        description: "Video type (blank = alternate): story or reddit"
+        type: string
+        default: ""
       tone:
         description: "Story tone (blank = rotate): mystery, heartwarming or funny"
         type: string
@@ -38,7 +43,7 @@ jobs:
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import datetime as dt, json, pathlib
           def slot(h):
-              return "A" if 7 <= h < 14 else "B" if 14 <= h < 22 else None
+              return "A" if 6 <= h < 11 else "B" if 11 <= h < 15 else "C" if 15 <= h < 22 else None
           now = dt.datetime.now(dt.timezone.utc)
           s = slot(now.hour)
           p = pathlib.Path("state/history.json")
@@ -81,11 +86,20 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          FORMAT_IN: ${{ inputs.format }}
         run: |
+          # Alternate the two video types: animated story <-> Reddit story (whichever wasn't posted last).
+          FMT="$FORMAT_IN"
+          if [ -z "$FMT" ]; then
+            FMT=$(python3 -c "import json;h=[e for e in json.load(open('state/history.json')) if e.get('video_id')];print('story' if h and h[-1].get('format')=='reddit' else 'reddit')")
+          fi
+          MOD=shorts.blocky_main
+          [ "$FMT" = "reddit" ] && MOD=shorts.reddit_main
+          echo "Video type: $FMT"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.upload }}" = "false" ]; then
-            python -m shorts.blocky_main --no-upload
+            python -m $MOD --no-upload
           else
-            python -m shorts.blocky_main
+            python -m $MOD
           fi
 
       - name: Cross-post to Instagram

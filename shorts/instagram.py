@@ -69,7 +69,9 @@ def _check(r: requests.Response) -> dict:
 def caption_for(ep: dict) -> str:
     title = ep["yt_title"].replace("#shorts", "").replace("#Shorts", "").strip()
     tags = " ".join("#" + t.replace(" ", "").replace("#", "") for t in ep.get("tags", [])[:8])
-    return f"{title}\n\n{ep.get('description', '').strip()}\n\n{tags} #reels #story #animation\n\nAI-generated animated story. Fictional."[:2100]
+    footer = ep.get("ig_footer") or "AI-generated animated story. Fictional."
+    extra = "#reels #story #redditstories" if ep.get("format") == "reddit" else "#reels #story #animation"
+    return f"{title}\n\n{ep.get('description', '').strip()}\n\n{tags} {extra}\n\n{footer}"[:2100]
 
 
 def post_reel(video_url: str, caption: str) -> str:
