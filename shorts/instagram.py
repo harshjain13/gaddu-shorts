@@ -23,20 +23,40 @@ def _host(tok: str) -> str:
 
 
 def _find_ig_user(tok: str) -> str:
-    """For a system-user token: find the Instagram business account it can publish to."""
+    """Find the Instagram account this token can publish to (Instagram-login or system-user token)."""
     h = _host(tok)
-    for path, params in (("me/accounts", {"fields": "instagram_business_account"}),
-                         ("me", {"fields": "instagram_business_account"})):
-        r = requests.get(f"{h}/{VER}/{path}", params=dict(params, access_token=tok), timeout=30).json()
-        rows = r.get("data", [r])
-        for row in rows:
-            ig = (row or {}).get("instagram_business_account", {}).get("id")
-            if ig:
-                return ig
-    r = requests.get(f"{h}/{VER}/me", params={"fields": "id", "access_token": tok}, timeout=30).json()
-    if r.get("id"):
-        return r["id"]
-    raise RuntimeError("Could not find the Instagram account for this token; set IG_USER_ID")
+    seen = []
+    if h.endswith("instagram.com"):
+        r = requests.get(f"{h}/{VER}/me", params={"fields": "user_id,username", "access_token": tok}, timeout=30).json()
+        seen.append(r)
+        if r.get("user_id") or r.get("id"):
+            print("Instagram account:", r.get("username"), flush=True)
+            return str(r.get("user_id") or r.get("id"))
+    else:
+        for path in ("me/accounts", "me"):
+            r = requests.get(f"{h}/{VER}/{path}", params={"fields": "instagram_business_account{id,username}",
+                                                           "access_token": tok}, timeout=30).json()
+            seen.append(r)
+            for row in r.get("data", [r]):
+                ig = (row or {}).get("instagram_business_account", {})
+                if ig.get("id"):
+                    print("Instagram account:", ig.get("username"), flush=True)
+                    return ig["id"]
+        # system-user tokens: Instagram accounts belong to the business portfolio, not to a Page
+        r = requests.get(f"{h}/{VER}/me/businesses", params={"access_token": tok}, timeout=30).json()
+        seen.append(r)
+        for biz in r.get("data", []):
+            for edge in ("owned_instagram_accounts", "instagram_accounts", "client_instagram_accounts"):
+                q = requests.get(f"{h}/{VER}/{biz['id']}/{edge}", params={"fields": "id,username",
+                                                                           "access_token": tok}, timeout=30).json()
+                seen.append(q)
+                for acc in q.get("data", []):
+                    if acc.get("id"):
+                        print("Instagram account:", acc.get("username"), flush=True)
+                        return acc["id"]
+    # never print the token; API error bodies don't contain it
+    raise RuntimeError(f"Could not find the Instagram account for this token (set IG_USER_ID). API said: "
+                       f"{json.dumps(seen)[:600]}")
 
 
 def _check(r: requests.Response) -> dict:

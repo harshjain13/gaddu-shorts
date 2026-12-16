@@ -1,0 +1,50 @@
+name: Post old Shorts to Instagram
+
+# One-off: re-posts Shorts that were made before Instagram was connected. Give the run numbers of the
+# "Post a Short" runs (their videos are kept as artifacts for 7 days), oldest first.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Run numbers of 'Post a Short' runs, space separated, oldest first"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: post-short
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Post each old video as a Reel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          set -e
+          for N in ${{ inputs.runs }}; do
+            echo "== run $N"
+            rm -rf dl && mkdir dl
+            gh run download --repo "${{ github.repository }}" -n "short-$N" -D dl
+            VIDEO=$(find dl -name '*.mp4' | head -1)
+            EP=$(find dl -name 'episode.json' | head -1)
+            TAG="reel-old-$N"
+            gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+            gh release create "$TAG" "$VIDEO" --title "$TAG" --notes "Temporary upload for Instagram" --latest=false
+            URL="https://github.com/${{ github.repository }}/releases/download/$TAG/$(basename "$VIDEO")"
+            python -m shorts.instagram "$URL" "$EP"
+            gh release delete "$TAG" --yes --cleanup-tag
+            sleep 60
+          done
