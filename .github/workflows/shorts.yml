@@ -2,9 +2,10 @@ name: Post a Short
 
 on:
   schedule:
-    # Twice a day, India time 12:47 and 19:17 (cron is UTC). Renders take ~40 min, so posts land ~1:30 PM / 8 PM.
-    - cron: "17 7 * * *"
-    - cron: "47 13 * * *"
+    # GitHub sometimes delays or drops scheduled runs, so this fires every hour and the "gate" job below only
+    # lets a run through when that slot hasn't been posted yet: slot A 07-13 UTC (~1 PM IST), slot B 14-21 UTC
+    # (~8 PM IST). Missed hours are made up by the next hourly run.
+    - cron: "23 7-21 * * *"
   workflow_dispatch:
     inputs:
       upload:
@@ -24,8 +25,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  short:
+  gate:
     if: vars.PAUSED != 'true'
+    runs-on: ubuntu-24.04
+    outputs:
+      go: ${{ steps.slot.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: slot
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime as dt, json, pathlib
+          def slot(h):
+              return "A" if 7 <= h < 14 else "B" if 14 <= h < 22 else None
+          now = dt.datetime.now(dt.timezone.utc)
+          s = slot(now.hour)
+          p = pathlib.Path("state/history.json")
+          hist = json.loads(p.read_text()) if p.exists() else []
+          done = any(e.get("video_id") and e.get("time", "").startswith(now.strftime("%Y%m%d"))
+                     and slot(int(e["time"][9:11])) == s for e in hist)
+          print("go=" + ("true" if s and not done else "false"))
+          PY
+
+  short:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 110
     env:
