@@ -3,7 +3,9 @@
 Instagram fetches the video from a public URL, so the workflow first attaches the mp4 to a GitHub release
 of this (public) repository and passes that download URL here.
 
-Env: IG_USER_ID, IG_ACCESS_TOKEN (long-lived Instagram user token with instagram_business_content_publish).
+Env: IG_USER_ID, IG_ACCESS_TOKEN. Works with either an Instagram-login token (starts "IG", graph.instagram.com)
+or a Facebook/unified-login system-user token (starts "EAA", graph.facebook.com). IG_USER_ID may be left blank
+with a system-user token: the Instagram account linked to the token is found automatically.
 Usage: python -m shorts.instagram <public_video_url> <episode.json>
 """
 import json
@@ -13,8 +15,28 @@ import time
 
 import requests
 
-HOST = "https://graph.instagram.com"
 VER = os.environ.get("IG_API_VERSION", "v25.0")
+
+
+def _host(tok: str) -> str:
+    return "https://graph.instagram.com" if tok.startswith("IG") else "https://graph.facebook.com"
+
+
+def _find_ig_user(tok: str) -> str:
+    """For a system-user token: find the Instagram business account it can publish to."""
+    h = _host(tok)
+    for path, params in (("me/accounts", {"fields": "instagram_business_account"}),
+                         ("me", {"fields": "instagram_business_account"})):
+        r = requests.get(f"{h}/{VER}/{path}", params=dict(params, access_token=tok), timeout=30).json()
+        rows = r.get("data", [r])
+        for row in rows:
+            ig = (row or {}).get("instagram_business_account", {}).get("id")
+            if ig:
+                return ig
+    r = requests.get(f"{h}/{VER}/me", params={"fields": "id", "access_token": tok}, timeout=30).json()
+    if r.get("id"):
+        return r["id"]
+    raise RuntimeError("Could not find the Instagram account for this token; set IG_USER_ID")
 
 
 def _check(r: requests.Response) -> dict:
@@ -27,11 +49,13 @@ def _check(r: requests.Response) -> dict:
 def caption_for(ep: dict) -> str:
     title = ep["yt_title"].replace("#shorts", "").replace("#Shorts", "").strip()
     tags = " ".join("#" + t.replace(" ", "").replace("#", "") for t in ep.get("tags", [])[:8])
-    return f"{title}\n\n{ep.get('description', '').strip()}\n\n{tags} #reels #funny #ai\n\nAI-generated comedy. Characters are fictional."[:2100]
+    return f"{title}\n\n{ep.get('description', '').strip()}\n\n{tags} #reels #story #animation\n\nAI-generated animated story. Fictional."[:2100]
 
 
 def post_reel(video_url: str, caption: str) -> str:
-    uid, tok = os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"]
+    tok = os.environ["IG_ACCESS_TOKEN"].strip()
+    uid = os.environ.get("IG_USER_ID", "").strip() or _find_ig_user(tok)
+    HOST = _host(tok)
     c = _check(requests.post(f"{HOST}/{VER}/{uid}/media", data={
         "media_type": "REELS", "video_url": video_url, "caption": caption,
         "share_to_feed": "true", "access_token": tok}, timeout=60))
@@ -53,13 +77,18 @@ def post_reel(video_url: str, caption: str) -> str:
 
 def refresh_token() -> str | None:
     """Long-lived tokens last 60 days; refreshing returns a fresh 60-day token."""
-    r = requests.get(f"{HOST}/refresh_access_token", params={
+    if not os.environ["IG_ACCESS_TOKEN"].startswith("IG"):
+        return None  # system-user tokens never expire
+    r = requests.get("https://graph.instagram.com/refresh_access_token", params={
         "grant_type": "ig_refresh_token", "access_token": os.environ["IG_ACCESS_TOKEN"]}, timeout=30)
     return r.json().get("access_token") if r.status_code == 200 else None
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "--refresh":
+        if not os.environ["IG_ACCESS_TOKEN"].startswith("IG"):
+            print("Token never expires; nothing to refresh")
+            sys.exit(0)
         t = refresh_token()
         if not t:
             sys.exit("token refresh failed")
