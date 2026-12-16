@@ -99,11 +99,37 @@ Return ONLY JSON:
 """
 
 
+QUEUE = os.path.join(os.path.dirname(__file__), "..", "state", "reddit_queue.json")
+
+
+def queued(used: set[str]) -> list[dict]:
+    """Hand-picked posts first: state/reddit_queue.json is a list of Reddit post links or ids."""
+    try:
+        items = json.load(open(QUEUE))
+    except (OSError, ValueError):
+        return []
+    ids = []
+    for it in items:
+        m = re.search(r"comments/([a-z0-9]+)", str(it)) or re.fullmatch(r"(?:t3_)?([a-z0-9]{5,10})", str(it).strip())
+        if m and m.group(1) not in used:
+            ids.append(m.group(1))
+    if not ids:
+        return []
+    try:
+        r = requests.get(ARCHIVE.replace("/search", "/ids"), params={"ids": ",".join(ids[:20])}, headers=UA, timeout=60)
+        rows = r.json().get("data") or []
+    except (requests.RequestException, ValueError):
+        return []
+    order = {i: n for n, i in enumerate(ids)}
+    rows = [p for p in rows if (p.get("selftext") or "").strip() not in ("", "[removed]", "[deleted]")]
+    return sorted(rows, key=lambda p: order.get(p.get("id"), 99))
+
+
 def write_reddit(history: list[dict]) -> dict:
     key = os.environ["GEMINI_API_KEY"]
     model = _pick_model(key)
     used = {h.get("source_id") for h in history if h.get("source_id")}
-    cands = candidates(used)
+    cands = queued(used) + candidates(used)
     if len(cands) < 3:
         cands += [c for c in candidates(used, days=(10, 40)) if c not in cands]
     if not cands:
