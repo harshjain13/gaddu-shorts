@@ -51,7 +51,7 @@ def candidates(used: set[str], days=(2, 10)) -> list[dict]:
         for hours in (24, 8):
             rows = _get({"subreddit": sub, "after": int((day - dt.timedelta(hours=hours)).timestamp()),
                          "before": int(day.timestamp()), "limit": "auto",
-                         "fields": "id,title,selftext,score,num_comments,over_18,subreddit,removed_by_category,is_self"})
+                         "fields": "id,title,selftext,score,num_comments,over_18,subreddit,is_self"})
             if rows:
                 break
         for p in rows:
