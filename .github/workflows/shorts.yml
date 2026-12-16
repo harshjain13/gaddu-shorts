@@ -99,6 +99,7 @@ jobs:
           EP=$(ls work/*/episode.json | head -1)
           TAG="reel-${{ github.run_number }}-${{ github.run_attempt }}"
           # Instagram downloads the video from a public URL: a temporary release asset of this public repo.
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$TAG" "$VIDEO" --title "$TAG" --notes "Temporary upload for Instagram" --latest=false
           URL="https://github.com/${{ github.repository }}/releases/download/$TAG/$(basename "$VIDEO")"
           python -m shorts.instagram "$URL" "$EP"

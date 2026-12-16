@@ -41,6 +41,7 @@ jobs:
             VIDEO=$(find dl -name '*.mp4' | head -1)
             EP=$(find dl -name 'episode.json' | head -1)
             TAG="reel-old-$N"
+            gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
             gh release create "$TAG" "$VIDEO" --title "$TAG" --notes "Temporary upload for Instagram" --latest=false
             URL="https://github.com/${{ github.repository }}/releases/download/$TAG/$(basename "$VIDEO")"
             python -m shorts.instagram "$URL" "$EP"
