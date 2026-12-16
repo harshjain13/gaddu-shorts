@@ -8,9 +8,24 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - run: |
-          UA="linux:storyshorts-probe:v0.1"
-          for u in "https://www.reddit.com/r/AmItheAsshole/.rss" "https://www.reddit.com/r/AmItheAsshole/top.rss?t=week" \
-                   "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=AmItheAsshole&after=2026-12-10&limit=5&fields=id,title,score,created_utc,num_comments" \
-                   "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=tifu&after=2026-12-12&before=2026-12-15&limit=5&sort=desc&fields=id,title,score"; do
-            code=$(curl -s -o /tmp/b -w '%{http_code}' -A "$UA" "$u"); echo "$code $(wc -c </tmp/b) $u"; head -c 700 /tmp/b; echo; echo ---
-          done
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse, time
+          B = "https://arctic-shift.photon-reddit.com/api/posts/search?"
+          def q(**p):
+              u = B + urllib.parse.urlencode(p)
+              try:
+                  d = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "story-shorts/1.0"}), timeout=90))
+              except Exception as e:
+                  print("ERR", p, e); return
+              rows = d.get("data") or []
+              sc = sorted([r.get("score", 0) for r in rows], reverse=True)
+              print(p, "n=", len(rows), "top scores", sc[:8], d.get("error"))
+              time.sleep(2)
+          base = dict(subreddit="AmItheAsshole", after="2026-12-10", before="2026-12-12", fields="id,score,num_comments")
+          q(**base, limit=100)
+          q(**base, limit="auto")
+          q(**base, limit=100, sort_type="score", sort="desc")
+          q(**base, limit=100, sort="desc", sort_type="num_comments")
+          q(subreddit="tifu", after="2026-12-08", before="2026-12-14", fields="id,score,num_comments", limit="auto")
+          q(subreddit="AmItheAsshole", after="2026-12-01", before="2026-12-02", fields="id,score,num_comments", limit="auto")
+          PY
