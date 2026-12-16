@@ -19,6 +19,7 @@ from shorts.writer import API, _pick_model
 ARCHIVE = "https://arctic-shift.photon-reddit.com/api/posts/search"
 SUBS = ["AmItheAsshole", "AITAH", "tifu", "pettyrevenge", "MaliciousCompliance", "ProRevenge", "entitledparents",
         "confession", "TrueOffMyChest", "BestofRedditorUpdates"]
+BIG = {"AmItheAsshole", "AITAH", "TrueOffMyChest", "confession", "tifu"}  # busy: read one day at a time
 UA = {"User-Agent": "story-shorts/1.0 (+https://github.com/harshjain13/gaddu-shorts)"}
 BAD = re.compile(r"\b(suicid|self.harm|rape|sexual|abus|molest|overdos|died|death|funeral|cancer|nsfw|porn|kink)",
                  re.I)
@@ -47,8 +48,9 @@ def candidates(used: set[str], days=(2, 10)) -> list[dict]:
     random.shuffle(subs)
     out = []
     for sub in subs[:6]:
-        day = now - dt.timedelta(days=random.randint(*days))
-        for hours in (24, 8):
+        big = sub in BIG
+        day = now - dt.timedelta(days=random.randint(*days) if big else days[0])
+        for hours in ((24, 8) if big else (24 * 7, 24 * 3)):
             rows = _get({"subreddit": sub, "after": int((day - dt.timedelta(hours=hours)).timestamp()),
                          "before": int(day.timestamp()), "limit": "auto",
                          "fields": "id,title,selftext,score,num_comments,over_18,subreddit"})
