@@ -3,10 +3,11 @@ name: Post a Short
 on:
   schedule:
     # GitHub sometimes delays or drops scheduled runs, so this fires every hour and the "gate" job below only
-    # lets a run through when that slot hasn't been posted yet. 5 posts a day (UTC -> IST):
-    # A 03-05 (~9 AM), B 06-08 (~12 PM), C 09-11 (~3 PM), D 12-14 (~6 PM), E 15-18 (~9 PM).
+    # lets a run through when that slot hasn't been posted yet. 3 posts a day (UTC -> IST):
+    # A 03-05 (~9 AM), B 07-10 (~1 PM), C 13-17 (~7 PM).
+    # Was 5/day until 2026-12-19: the 4th and 5th posts of each day got ~0 views, so cut back to 3.
     # Missed hours are made up by the next hourly run; cron-job.org also triggers hourly at :10.
-    - cron: "23 3-18 * * *"
+    - cron: "23 3-17 * * *"
   workflow_dispatch:
     inputs:
       upload:
@@ -47,8 +48,8 @@ jobs:
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import datetime as dt, json, pathlib
           def slot(h):
-              return {3: "A", 4: "A", 5: "A", 6: "B", 7: "B", 8: "B", 9: "C", 10: "C", 11: "C",
-                      12: "D", 13: "D", 14: "D", 15: "E", 16: "E", 17: "E", 18: "E"}.get(h)
+              return {3: "A", 4: "A", 5: "A", 7: "B", 8: "B", 9: "B", 10: "B",
+                      13: "C", 14: "C", 15: "C", 16: "C", 17: "C"}.get(h)
           now = dt.datetime.now(dt.timezone.utc)
           s = slot(now.hour)
           p = pathlib.Path("state/history.json")
