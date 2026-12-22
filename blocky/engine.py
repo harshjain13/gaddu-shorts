@@ -649,7 +649,7 @@ def set_palace():
     global CROWD_ZONE
     BRIGHT["v"] = True
     CAM_BOUNDS.update(ymin=-11.0, zmax=9.0, xmax=8.0)
-    world("#6b5a48", 0.5)
+    world("#d9c4a8", 0.45)
     for x in range(-10, 11, 2):
         for y in range(-12, 28, 2):
             box("tile", (2, 2, 0.1), (x, y, -0.05), "#e9dcc3" if (x + y) // 2 % 2 else "#8c5a3c", rough=0.25)
@@ -674,8 +674,8 @@ def set_palace():
         for i in range(8):
             box("candle", (0.14, 0.14, 0.5), (1.2 * math.cos(i * PI / 4), y + 1.2 * math.sin(i * PI / 4), 8.95),
                 "#fff0c0", emit=5)
-        light("POINT", (0, y, 7.6), 700, "#ffe2ae", 1.0)
-        light("AREA", (0, y, 11.5), 260, "#fff4e0", 8)
+        light("POINT", (0, y, 7.6), 1300, "#ffe2ae", 1.0)
+        light("AREA", (0, y, 11.5), 700, "#fff4e0", 8)
     LANDMARK["loc"] = (0, 25, 2.6)
     CROWD_ZONE = (-7.5, 7.5, 3.0, 20.0)
 
@@ -796,7 +796,7 @@ def set_ward():
     LANDMARK["glow"].append(box("door", (2.2, 0.3, 3.4), (0, 33.8, 1.7), "#6b4a2b"))
     LANDMARK["loc"] = (0, 33.8, 2)
     for y in (-3, 6, 15, 24):
-        light("AREA", (0, y, 5.8), 330, "#fff6e6", 7)
+        light("AREA", (0, y, 5.8), 520, "#fff6e6", 7)
 
 
 SETS.update({"woods": set_woods, "coast": set_coast, "palace": set_palace, "old_town": set_old_town, "outback": set_outback, "ward": set_ward,

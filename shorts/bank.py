@@ -1,9 +1,10 @@
 """The idea banks: bank/history.json (weird history) and bank/made.json (how it's made).
 
 Every entry carries its facts and sources. An entry can be made into a video once it has a written "script";
-until then it is just an idea.  `python -m shorts.bank` rewrites bank/README.md from the two files.
+until then it is just an idea.  `python -m shorts.bank` checks both files and rewrites bank/README.md from the two files.
 """
 import json
+import re
 from pathlib import Path
 
 BANK = Path(__file__).resolve().parent.parent / "bank"
@@ -46,6 +47,38 @@ def history_episode(e: dict) -> dict:
             "characters": [{"skin": "skin_light", **c} for c in e["characters"]], "shots": shots}
 
 
+def check() -> None:
+    """Catches mistakes here instead of in the middle of a posting run."""
+    engine, build = ((BANK.parent / "blocky" / f).read_text() for f in ("engine.py", "build.py"))
+    props = set(re.findall(r"^def pr_(\w+)", engine, re.M)) | {"robot_open"}
+    sets = set(re.findall(r"^def set_(\w+)", engine, re.M))
+    recipes = {r.replace("_", "-") for r in re.findall(r"\w+", re.search(r"for f in \((.*?)\)\}", build, re.S).group(1))}
+    seen = set()
+    for bucket in NAMES:
+        for e in load(bucket):
+            where = f"{bucket}/{e['id']}"
+            assert e["id"] not in seen, f"{where}: this id is used twice"
+            seen.add(e["id"])
+            assert e["facts"] and e["sources"] and e["hook"] and e["title"], f"{where}: facts, sources, hook or title missing"
+            if not e.get("script"):
+                continue
+            assert len(e["yt_title"]) <= 100 and "#shorts" in e["yt_title"], f"{where}: bad yt_title"
+            for s in e["script"]:
+                words = [w.strip(" ,.!?").lower() for w in s["line"].split()]
+                assert s["highlight"].lower() in words, f"{where}: '{s['highlight']}' is not a word of '{s['line']}'"
+            if bucket == "history":
+                ids = {c["id"] for c in e["characters"]}
+                assert e["set"] in sets, f"{where}: no set called {e['set']}"
+                for s in e["script"]:
+                    show = s.get("show") or ""
+                    assert not show or show.startswith("text:") or show in props, f"{where}: no prop called {show}"
+                    assert s["camera"] != "prop" or show, f"{where}: the prop camera needs something to show"
+                    assert {a["char"] for a in s.get("actions", [])} | {s.get("focus") or min(ids)} <= ids, f"{where}: who?"
+            else:
+                assert e["id"] in recipes, f"{where}: no recipe in blocky/build.py"
+                assert 0 < e["final"] < len(e["script"]), f"{where}: bad final"
+
+
 def readme() -> str:
     out = ["# Idea bank", "", "Made by `python -m shorts.bank` from history.json and made.json: edit those, not this file.",
            "Where to find more: [sources.md](sources.md)."]
@@ -58,4 +91,5 @@ def readme() -> str:
 
 
 if __name__ == "__main__":
+    check()
     (BANK / "README.md").write_text(readme(), encoding="utf-8")
