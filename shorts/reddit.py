@@ -6,9 +6,10 @@ Gemini then retells the post in its own words (same story, same ending) so the v
 which YouTube's 2026 inauthentic-content rules penalise.
 
 Longer posts are preferred. A long post becomes two parts (never more), a short one stays a single video.
-If Arctic Shift is down, posts come from PullPush, an older independent Reddit archive.
+If Arctic Shift is down, posts come from public datasets of older Reddit posts on Hugging Face.
 """
 import datetime as dt
+import hashlib
 import json
 import os
 import random
@@ -19,7 +20,11 @@ import requests
 
 from shorts.writer import API, _pick_model
 
-PULLPUSH = "https://api.pullpush.io/reddit/search/submission/"
+DATASETS = "https://datasets-server.huggingface.co/filter"
+BACKUPS = [  # dataset, config, text column, subreddit
+    ("OsamaBsher/AITA-Reddit-Dataset", "default", "text", "AmItheAsshole"),
+    ("ctr4si/reddit_tifu", "long", "documents", "tifu"),
+]
 ARCHIVE = "https://arctic-shift.photon-reddit.com/api/posts/search"
 SUBS = ["AmItheAsshole", "AITAH", "tifu", "pettyrevenge", "MaliciousCompliance", "ProRevenge", "entitledparents",
         "confession", "TrueOffMyChest", "BestofRedditorUpdates"]
@@ -96,24 +101,39 @@ def candidates(used: set[str]) -> list[dict]:
 
 
 def backup_candidates(used: set[str]) -> list[dict]:
-    """The same from PullPush, which sorts by score but only holds older posts."""
+    """Older popular posts from Hugging Face datasets: a random page of the ones with 1000+ upvotes."""
     out = []
-    for sub in random.sample(SUBS, 5):
-        start = dt.datetime(2023, 1, 1, tzinfo=dt.timezone.utc) + dt.timedelta(days=random.randint(0, 700))
+    for name, config, column, sub in BACKUPS:
+        params = {"dataset": name, "config": config, "split": "train", "where": '"score">=1000', "length": 100}
         try:
-            r = requests.get(PULLPUSH, headers=UA, timeout=60, params={
-                "subreddit": sub, "after": int(start.timestamp()),
-                "before": int((start + dt.timedelta(days=60)).timestamp()),
-                "sort": "desc", "sort_type": "score", "size": 100})
-            r.raise_for_status()
-            rows = r.json().get("data") or []
-        except (requests.RequestException, ValueError) as e:
-            print(f"  backup archive: r/{sub} failed: {repr(e)[:160]}", flush=True)
+            total = _dataset({**params, "length": 1})["num_rows_total"]
+            rows = _dataset({**params, "offset": random.randint(0, max(total - 100, 0))})["rows"]
+        except (requests.RequestException, ValueError, KeyError) as e:
+            print(f"  backup: r/{sub} failed: {repr(e)[:200]}", flush=True)
             continue
-        out += [p for p in rows if usable(p, used)]
-        print(f"  backup archive: r/{sub} {len(rows)} posts, {len(out)} usable so far", flush=True)
-        time.sleep(2)
+        for r in rows:
+            row = r["row"]
+            title, text = row.get("title") or "", row.get(column) or ""
+            if column in (r.get("truncated_cells") or []):
+                continue
+            p = {"id": "old-" + hashlib.sha1(title.encode()).hexdigest()[:10], "title": title, "selftext": text,
+                 "score": int(row.get("score") or 0), "num_comments": int(row.get("num_comments") or 0), "subreddit": sub}
+            if usable(p, used):
+                out.append(p)
+        n_long = sum(n_words(p) >= TWO_PART_WORDS for p in out)
+        print(f"  backup: r/{sub} {len(rows)} of {total} posts, {len(out)} usable so far, {n_long} long", flush=True)
     return rank(out)
+
+
+def _dataset(params: dict) -> dict:
+    for attempt in range(3):
+        r = requests.get(DATASETS, params=params, headers=UA, timeout=90)
+        if r.status_code < 500:
+            break
+        time.sleep(10 + attempt * 20)  # the index loads on first use
+    if r.status_code != 200:
+        raise ValueError(f"{r.status_code} {r.text[:150]}")
+    return r.json()
 
 
 PROMPT = """You turn a real Reddit post into the narration for a viral "Reddit story" YouTube Short (fast narrator
@@ -203,7 +223,7 @@ def write_reddit(used: set[str]) -> list[dict]:
         seen = {p["id"] for p in cands}
         cands += [p for p in backup_candidates(used) if p["id"] not in seen]
     if not cands:
-        raise RuntimeError("no usable Reddit posts found in either archive")
+        raise RuntimeError("no usable Reddit posts found in the archive or the backup")
     err = None
     for p in cands[:8]:
         two = n_words(p) >= TWO_PART_WORDS

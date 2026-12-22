@@ -96,10 +96,11 @@ def post_card(ep: dict, out: Path) -> Path:
     d.polygon([(x, fy + 26 * scale), (x + 16 * scale, fy + 4 * scale), (x + 32 * scale, fy + 26 * scale)], fill=(255, 69, 0, 255))
     d.rectangle((x + 9 * scale, fy + 24 * scale, x + 23 * scale, fy + 38 * scale), fill=(255, 69, 0, 255))
     d.text((x + 44 * scale, fy + 22 * scale), fmt_count(int(ep.get("score") or 0)), font=f_small, fill=grey, anchor="lm")
-    x += 190 * scale
-    d.rounded_rectangle((x, fy + 6 * scale, x + 36 * scale, fy + 32 * scale), radius=9 * scale, outline=grey, width=4 * scale)
-    d.polygon([(x + 8 * scale, fy + 30 * scale), (x + 8 * scale, fy + 42 * scale), (x + 20 * scale, fy + 30 * scale)], fill=grey)
-    d.text((x + 50 * scale, fy + 22 * scale), fmt_count(int(ep.get("comments") or 0)), font=f_small, fill=grey, anchor="lm")
+    if ep.get("comments"):  # some sources have no comment count
+        x += 190 * scale
+        d.rounded_rectangle((x, fy + 6 * scale, x + 36 * scale, fy + 32 * scale), radius=9 * scale, outline=grey, width=4 * scale)
+        d.polygon([(x + 8 * scale, fy + 30 * scale), (x + 8 * scale, fy + 42 * scale), (x + 20 * scale, fy + 30 * scale)], fill=grey)
+        d.text((x + 50 * scale, fy + 22 * scale), fmt_count(int(ep["comments"])), font=f_small, fill=grey, anchor="lm")
     d.text((cw * scale - 44 * scale, fy + 22 * scale), "Share", font=f_small, fill=grey, anchor="rm")
     img = img.resize((cw, ch), Image.LANCZOS)
     img.save(out)
