@@ -116,6 +116,16 @@ jobs:
           python -m shorts.instagram "$URL" "$EP"
           gh release delete "$TAG" --yes --cleanup-tag
 
+      - name: Remove temporary Instagram uploads
+        if: always() && env.HAS_IG == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # failed Instagram attempts leave their reel-* release behind; clear all of them
+          gh release list --limit 100 --json tagName -q '.[].tagName' | grep '^reel-' | while read -r t; do
+            gh release delete "$t" --yes --cleanup-tag || true
+          done
+
       - name: Publish test preview
         if: success() && github.event_name == 'workflow_dispatch' && !inputs.upload
         env:
