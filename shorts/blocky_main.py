@@ -140,7 +140,7 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Montserrat ExtraBold,98,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,7,3,2,70,70,700,1
+Style: Cap,Montserrat ExtraBold,102,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,7,3,2,70,70,700,1
 Style: CapM,Montserrat ExtraBold,78,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,6,2,2,70,70,560,1
 Style: StickRed,Montserrat ExtraBold,100,&H002323D8,&H002323D8,&H002323D8,&H002323D8,0,0,0,0,100,100,1,0,3,30,0,8,60,60,330,1
 Style: StickWhite,Montserrat ExtraBold,100,&H002323D8,&H002323D8,&H00FFFFFF,&H00FFFFFF,0,0,0,0,100,100,1,0,3,19,0,8,60,60,330,1
@@ -151,7 +151,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     ev = []
     st, en = 0.15, min(2.8, total)
     words = sticker.split()
-    style = "CapM" if not sticker else "Cap"
+    style = "CapM" if not sticker and FORMAT != "history" else "Cap"
     sticker_txt = (esc(" ".join(words[: (len(words) + 1) // 2])) + "\\N" + esc(" ".join(words[(len(words) + 1) // 2:]))
                    if len(words) > 2 else esc(sticker))
     pop = "\\fscx40\\fscy40\\t(0,140,\\fscx112\\fscy112)\\t(140,220,\\fscx100\\fscy100)\\frz4"

@@ -53,7 +53,7 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Montserrat ExtraBold,88,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,8,3,2,80,80,520,1
+Style: Cap,Montserrat ExtraBold,108,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,8,3,2,80,80,520,1
 Style: Part,Montserrat ExtraBold,84,&H00201A17,&H00201A17,&H00FFFFFF,&H00FFFFFF,0,0,0,0,100,100,0,0,3,24,0,8,90,90,270,1
 Style: Win,Montserrat ExtraBold,96,&H00FFFFFF,&H00FFFFFF,&H0035A02A,&H0035A02A,0,0,0,0,100,100,0,0,3,28,0,8,90,90,270,1
 

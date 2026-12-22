@@ -301,7 +301,7 @@ def wheelbarrow():
     spin(w, "y", -0.5, 5)
     step(7, (-2, 0, 2))
     rod((0.2, 0, 1.6), (0.2, 0, 4.6), 0.06, WOOD)
-    box((0.05, 1.9, 1.9), (0.12, 0, 3.5), WHITE, rot=(0, 0.06, 0.35), rough=0.9)
+    box((0.05, 1.9, 1.9), (0.12, 0, 3.5), WHITE, rot=(0, 0.06, 1.15), rough=0.9)
 
 
 def flour_mill():
@@ -718,7 +718,7 @@ def framing(n):
     c = (a + b) / 2
     r = math.hypot(max(abs(a.x - c.x), abs(b.x - c.x)), 0.6 * (b.y - a.y) / 2)
     half_h = (b.z - a.z) / 2 + 0.25 * (b.y - a.y) / 2
-    return c, max(r / TAN_H * 1.12, half_h / (TAN_V * 0.46), 3.2)
+    return c, max(r / TAN_H * 1.12, half_h / (TAN_V * 0.42), 3.2)
 
 
 cen, dist = framing(0)
@@ -756,7 +756,7 @@ for i in range(70):
     o.keyframe_insert("location", frame=f0)
     o.rotation_euler = [rng.uniform(0, 6) for _ in range(3)]
     o.keyframe_insert("rotation_euler", frame=f0)
-    o.location = (c.x + x * 1.2, c.y + y, c.z - d * 0.75)
+    o.location = (c.x + x * 1.2, c.y + y, c.z - d * 1.2)
     o.keyframe_insert("location", frame=f0 + FPS * 3 + late)
     o.rotation_euler = [rng.uniform(8, 25) for _ in range(3)]
     o.keyframe_insert("rotation_euler", frame=f0 + FPS * 3 + late)
