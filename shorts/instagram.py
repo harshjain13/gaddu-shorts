@@ -33,7 +33,8 @@ def _find_ig_user(tok: str) -> str:
             print("Instagram account:", r.get("username"), flush=True)
             return str(r.get("user_id") or r.get("id"))
     else:
-        for path in ("me/accounts", "me"):
+        # the Facebook Page linked to @amythingpossibleai (new-style Pages don't show in me/accounts)
+        for path in (os.environ.get("IG_PAGE_ID", "1563715586818007"), "me/accounts", "me"):
             r = requests.get(f"{h}/{VER}/{path}", params={"fields": "instagram_business_account{id,username}",
                                                            "access_token": tok}, timeout=30).json()
             seen.append(r)
@@ -76,7 +77,12 @@ def caption_for(ep: dict) -> str:
 
 def post_reel(video_url: str, caption: str) -> str:
     tok = os.environ["IG_ACCESS_TOKEN"].strip()
-    uid = os.environ.get("IG_USER_ID", "").strip() or _find_ig_user(tok)
+    try:
+        uid = _find_ig_user(tok)
+    except RuntimeError:
+        uid = os.environ.get("IG_USER_ID", "").strip()
+        if not uid:
+            raise
     HOST = _host(tok)
     c = _check(requests.post(f"{HOST}/{VER}/{uid}/media", data={
         "media_type": "REELS", "video_url": video_url, "caption": caption,
