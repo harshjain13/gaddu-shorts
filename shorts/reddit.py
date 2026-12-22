@@ -164,7 +164,7 @@ Return ONLY JSON:
   "title_card": "AITA for refusing to change my baby's name after my sister in law used it?",
   "spoken_title": "the title written for speech, abbreviations expanded",
 {narration_fields}
-  "yt_title": "curiosity title, max 70 chars, one emoji, ends with #shorts",
+  "yt_title": "curiosity title, max 70 chars, one emoji that fits this story (not 😳), ends with #shorts",
   "description": "1-2 lines asking viewers to judge + 4 hashtags",
   "tags": ["8-12 tags"]
 }}
@@ -271,7 +271,7 @@ def finish(ep: dict, p: dict, model: str) -> dict:
         t = t[:85] + " #shorts"
     ep["yt_title"] = t[:100]
     ep["description"] = (ep.get("description") or "").strip() + f"\n\nStory based on a post from r/{p['subreddit']}, retold."
-    ep["tags"] = (ep.get("tags") or [])[:12] + ["reddit stories", "reddit"]
+    ep["tags"] = list(dict.fromkeys(["reddit stories", "reddit"] + (ep.get("tags") or [])[:12]))
     ep.update(job=f"r/{p['subreddit']}: {p['title'][:80]}", source_id=p["id"], subreddit=p["subreddit"],
               score=p.get("score") or 0, comments=p.get("num_comments") or 0, _model=model,
               ig_footer=f"Based on a post from r/{p['subreddit']}, retold.")

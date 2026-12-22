@@ -1,0 +1,21 @@
+name: Probe backup datasets
+on:
+  push:
+    branches: [claude/project-thread-mt33r8]
+    paths: [.github/workflows/probe.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - run: |
+          B=https://datasets-server.huggingface.co
+          for d in ctr4si/reddit_tifu reddit_tifu HuggingFaceGECLM/REDDIT_submissions Fredithefish/Reddit-TIFU Asap7772/subreddit_data; do
+            echo "=== $d"
+            curl -s -m 60 "$B/is-valid?dataset=$d"; echo
+            curl -s -m 60 "$B/splits?dataset=$d" | head -c 6000; echo
+          done
+          for s in tifu relationship_advice pettyrevenge; do
+            echo "=== $s"
+            curl -s -m 90 -G "$B/filter" --data-urlencode "dataset=HuggingFaceGECLM/REDDIT_submissions" -d config=default -d split=$s -d length=1 --data-urlencode "where=\"score\">'9'" | head -c 2500; echo
+          done
