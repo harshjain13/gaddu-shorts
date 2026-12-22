@@ -122,7 +122,7 @@ def _check_host(h, tok, uid):
     print("IG_USER_ID length:", len(uid), "starts 1784:", uid.startswith("1784"))
     for path, fields in (("me", "id"), (uid, "id,username,name"),
                          ("me/accounts", "name,instagram_business_account{id,username}"),
-                         ("me/permissions", ""), ("me/businesses", "id,name"),
+                         ("me/permissions", ""), (os.environ.get("IG_PAGE_ID", "1563715586818007"), "name,instagram_business_account,connected_instagram_account"), ("me/businesses", "id,name"),
                          ):
         if not path:
             continue
