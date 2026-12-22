@@ -8,20 +8,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          q() { curl -s -m 45 -G "https://datasets-server.huggingface.co/filter" --data-urlencode "dataset=HuggingFaceGECLM/REDDIT_submissions" -d config=default -d split=$1 -d length=20 --data-urlencode "where=$2" > "$3.json"; }
-          q relationship_advice 'CAST("score" AS INTEGER)>=1000' ra-cast &
-          q tifu 'CAST("score" AS INTEGER)>=1000' tifu-cast &
-          q relationship_advice "\"score\">='9'" ra-str &
-          q tifu "\"score\">='9'" tifu-str &
-          wait
+          pip install -q requests
           python3 - <<'PY'
-          import glob, json
-          for f in sorted(glob.glob("*.json")):
-              t = open(f).read()
-              try: d = json.loads(t)
-              except ValueError: print(f, "BAD", t[:200]); continue
-              if "rows" not in d: print(f, t[:300]); continue
-              print(f, d["num_rows_total"], d.get("partial"))
-              for r in d["rows"][:6]: print("   ", r["row"]["id"], r["row"]["score"], r["row"]["over_18"], r["row"]["is_self"], len((r["row"]["selftext"] or "").split()), r["row"]["title"][:60], r["truncated_cells"])
+          import shorts.reddit as R
+          all_ = R.BACKUPS
+          for b in all_:
+              R.BACKUPS = [b]
+              for p in R.backup_candidates(set())[:6]: print("   ", p["id"], p["score"], p["num_comments"], R.n_words(p), p["title"][:80])
           PY
