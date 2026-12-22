@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 import requests
+from googleapiclient.errors import HttpError
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -82,8 +83,14 @@ def main() -> int:
         return 0
     yt = _client()
     me = yt.channels().list(part="id", mine=True).execute()["items"][0]["id"]
-    threads = yt.commentThreads().list(part="snippet", allThreadsRelatedToChannelId=me,
-                                       order="time", maxResults=50, textFormat="plainText").execute().get("items", [])
+    try:
+        threads = yt.commentThreads().list(part="snippet", allThreadsRelatedToChannelId=me, order="time",
+                                           maxResults=50, textFormat="plainText").execute().get("items", [])
+    except HttpError as e:
+        if e.resp.status == 403 and "insufficient authentication scopes" in str(e):
+            print("::warning::Comment replies are off: YT_REFRESH_TOKEN was made without the youtube.force-ssl scope")
+            return 0
+        raise
     replied = set(state["replied"])
     model = _pick_model(os.environ["GEMINI_API_KEY"])
     titles: dict[str, str] = {}
