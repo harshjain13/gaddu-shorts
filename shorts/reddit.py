@@ -21,9 +21,10 @@ import requests
 from shorts.writer import _models, gemini_json
 
 DATASETS = "https://datasets-server.huggingface.co/filter"
-BACKUPS = [  # dataset, config, text column, subreddit
-    ("OsamaBsher/AITA-Reddit-Dataset", "default", "text", "AmItheAsshole"),
-    ("ctr4si/reddit_tifu", "long", "documents", "tifu"),
+BACKUPS = [  # dataset, split, text column, subreddit
+    ("OsamaBsher/AITA-Reddit-Dataset", "train", "text", "AmItheAsshole"),
+    ("HuggingFaceGECLM/REDDIT_submissions", "tifu", "selftext", "tifu"),
+    ("HuggingFaceGECLM/REDDIT_submissions", "relationship_advice", "selftext", "relationship_advice"),
 ]
 ARCHIVE = "https://arctic-shift.photon-reddit.com/api/posts/search"
 SUBS = ["AmItheAsshole", "AITAH", "tifu", "pettyrevenge", "MaliciousCompliance", "ProRevenge", "entitledparents",
@@ -32,7 +33,8 @@ BIG = {"AmItheAsshole", "AITAH", "TrueOffMyChest", "confession", "tifu"}  # busy
 TWO_PART_WORDS = 450  # posts at least this long are told in two parts
 MAX_POST_WORDS = 3500
 UA = {"User-Agent": "story-shorts/1.0 (+https://github.com/harshjain13/gaddu-shorts)"}
-BAD = re.compile(r"\b(suicid|self.harm|rape|sexual|abus|molest|overdos|died|death|funeral|cancer|nsfw|porn|kink)",
+BAD = re.compile(r"\b(suicid|self.harm|rape|sexual|abus|molest|overdos|died|death|funeral|cancer|nsfw|porn|kink|sex|masturbat|orgasm|"
+                 r"penis|vagina|threesome|slut|whore|drugged)",
                  re.I)
 
 
@@ -101,27 +103,39 @@ def candidates(used: set[str]) -> list[dict]:
 
 
 def backup_candidates(used: set[str]) -> list[dict]:
-    """Older popular posts from Hugging Face datasets: a random page of the ones with 1000+ upvotes."""
+    """Older popular posts from Hugging Face datasets: a random page of the ones with 1000+ upvotes. Tries the
+    subreddits in random order and stops at the first with enough long posts, so stories don't all come from one."""
     out = []
-    for name, config, column, sub in BACKUPS:
-        params = {"dataset": name, "config": config, "split": "train", "where": '"score">=1000', "length": 100}
+    for name, split_name, column, sub in random.sample(BACKUPS, len(BACKUPS)):
+        if name.startswith("HuggingFaceGECLM"):  # scores are text here, so "over 1000" can't be asked for
+            where = " OR ".join(f"\"score\"='{n}'" for n in random.sample(range(1000, 9000), 100))
+        else:
+            where = '"score">=1000'
+        params = {"dataset": name, "config": "default", "split": split_name, "where": where, "length": 100}
         try:
-            total = _dataset({**params, "length": 1})["num_rows_total"]
-            rows = _dataset({**params, "offset": random.randint(0, max(total - 100, 0))})["rows"]
+            page = _dataset(params)
+            total = page["num_rows_total"]
+            if total > 100:
+                page = _dataset({**params, "offset": random.randint(0, total - 100)})
         except (requests.RequestException, ValueError, KeyError) as e:
             print(f"  backup: r/{sub} failed: {repr(e)[:200]}", flush=True)
             continue
-        for r in rows:
+        found = []
+        for r in page["rows"]:
             row = r["row"]
-            title, text = row.get("title") or "", row.get(column) or ""
-            if column in (r.get("truncated_cells") or []):
+            title = row.get("title") or ""
+            if column in (r.get("truncated_cells") or []) or str(row.get("over_18")) == "True":
                 continue
-            p = {"id": "old-" + hashlib.sha1(title.encode()).hexdigest()[:10], "title": title, "selftext": text,
-                 "score": int(row.get("score") or 0), "num_comments": int(row.get("num_comments") or 0), "subreddit": sub}
+            p = {"id": row.get("id") or "old-" + hashlib.sha1(title.encode()).hexdigest()[:10], "title": title,
+                 "selftext": row.get(column) or "", "score": int(row.get("score") or 0),
+                 "num_comments": int(row.get("num_comments") or 0), "subreddit": sub}
             if usable(p, used):
-                out.append(p)
-        n_long = sum(n_words(p) >= TWO_PART_WORDS for p in out)
-        print(f"  backup: r/{sub} {len(rows)} of {total} posts, {len(out)} usable so far, {n_long} long", flush=True)
+                found.append(p)
+        out += found
+        n_long = sum(n_words(p) >= TWO_PART_WORDS for p in found)
+        print(f"  backup: r/{sub} {len(page['rows'])} of {total} posts, {len(found)} usable, {n_long} long", flush=True)
+        if n_long >= 5:
+            break
     return rank(out)
 
 
@@ -164,7 +178,7 @@ Return ONLY JSON:
   "title_card": "AITA for refusing to change my baby's name after my sister in law used it?",
   "spoken_title": "the title written for speech, abbreviations expanded",
 {narration_fields}
-  "yt_title": "curiosity title, max 70 chars, one emoji, ends with #shorts",
+  "yt_title": "curiosity title, max 70 chars, one emoji that fits this story (not 😳), ends with #shorts",
   "description": "1-2 lines asking viewers to judge + 4 hashtags",
   "tags": ["8-12 tags"]
 }}
@@ -271,7 +285,7 @@ def finish(ep: dict, p: dict, model: str) -> dict:
         t = t[:85] + " #shorts"
     ep["yt_title"] = t[:100]
     ep["description"] = (ep.get("description") or "").strip() + f"\n\nStory based on a post from r/{p['subreddit']}, retold."
-    ep["tags"] = (ep.get("tags") or [])[:12] + ["reddit stories", "reddit"]
+    ep["tags"] = list(dict.fromkeys(["reddit stories", "reddit"] + (ep.get("tags") or [])[:12]))
     ep.update(job=f"r/{p['subreddit']}: {p['title'][:80]}", source_id=p["id"], subreddit=p["subreddit"],
               score=p.get("score") or 0, comments=p.get("num_comments") or 0, _model=model,
               ig_footer=f"Based on a post from r/{p['subreddit']}, retold.")
