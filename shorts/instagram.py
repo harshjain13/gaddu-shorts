@@ -121,7 +121,9 @@ def _check_host(h, tok, uid):
           "Facebook/system-user (EAA...)" if tok.startswith("EAA") else f"other ({len(tok)} chars)")
     print("IG_USER_ID length:", len(uid), "starts 1784:", uid.startswith("1784"))
     for path, fields in (("me", "id,username" if "instagram" in h else "id,name"), (uid, "id,username,name"),
-                         ("me/accounts", "name,instagram_business_account{id,username}")):
+                         ("me/accounts", "name,instagram_business_account{id,username}"),
+                         ("me/permissions", ""), ("me/businesses", "id,name"),
+                         ("me", "id,name,accounts{name,instagram_business_account}")):
         if not path:
             continue
         r = requests.get(f"{h}/{VER}/{path}", params={"fields": fields, "access_token": tok}, timeout=30)
