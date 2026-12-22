@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 250  # room for the next bucket to try when one fails late
     env:
-      HAS_IG: ${{ secrets.IG_ACCESS_TOKEN != '' && secrets.IG_USER_ID != '' }}  # Instagram back on (Harsh, 2026-12-22); goes live once IG_USER_ID is set
+      HAS_IG: ${{ secrets.IG_ACCESS_TOKEN != '' }}  # Instagram on (Harsh, 2026-12-22)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -99,22 +99,16 @@ jobs:
           [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.upload }}" = "false" ] && ARGS+=(--no-upload)
           python -m shorts.run "${ARGS[@]}"
 
-      - name: Cross-post to Instagram
+      - name: Queue for Instagram
+        # Posted later by "Post Instagram Reels" at the best Instagram times (scripts/ig_queue.py).
         if: env.HAS_IG == 'true' && (github.event_name != 'workflow_dispatch' || inputs.upload)
         env:
           GH_TOKEN: ${{ github.token }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
-          VIDEO=$(ls out/*.mp4 | head -1)
-          EP=$(ls work/*/episode.json | head -1)
-          TAG="reel-${{ github.run_number }}-${{ github.run_attempt }}"
-          # Instagram downloads the video from a public URL: a temporary release asset of this public repo.
-          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$TAG" "$VIDEO" --title "$TAG" --notes "Temporary upload for Instagram" --latest=false
-          URL="https://github.com/${{ github.repository }}/releases/download/$TAG/$(basename "$VIDEO")"
-          python -m shorts.instagram "$URL" "$EP"
-          gh release delete "$TAG" --yes --cleanup-tag
+          N=${{ github.run_number }}
+          cp "$(ls out/*.mp4 | head -1)" "$N.mp4"; cp "$(ls work/*/episode.json | head -1)" "$N.json"
+          gh release view ig-queue >/dev/null 2>&1 || gh release create ig-queue --title "Instagram queue" --notes "Videos waiting to be posted as Reels. Managed by the bot." --prerelease --latest=false
+          gh release upload ig-queue "$N.mp4" "$N.json" --clobber
 
       - name: Remove temporary Instagram uploads
         if: always() && env.HAS_IG == 'true'

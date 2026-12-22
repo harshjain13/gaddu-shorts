@@ -1,0 +1,74 @@
+name: Post Instagram Reels
+
+# Posts one queued video as a Reel when an Instagram slot is due (see scripts/ig_queue.py for the times).
+# Videos wait as assets of the "ig-queue" release; "Post a Short" adds each new video there, and the
+# "add" input stashes older ones from their run artifacts.
+on:
+  schedule:
+    - cron: "50 * * * *"
+  workflow_dispatch:
+    inputs:
+      add:
+        description: "Run numbers of older 'Post a Short' runs to queue for Instagram (space-separated)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: ig-reels
+  cancel-in-progress: false
+
+jobs:
+  reel:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: Make sure the queue release exists
+        run: gh release view ig-queue --repo "$R" >/dev/null 2>&1 || gh release create ig-queue --repo "$R" --title "Instagram queue" --notes "Videos waiting to be posted as Reels. Managed by the bot." --prerelease --latest=false
+      - name: Queue older videos
+        if: inputs.add != ''
+        run: |
+          for N in ${{ inputs.add }}; do
+            rm -rf dl && mkdir dl
+            gh run download --repo "$R" -n "short-$N" -D dl || { echo "no video for run $N"; continue; }
+            V=$(find dl -name '*.mp4' | head -1); E=$(find dl -name 'episode.json' | head -1)
+            cp "$V" "$N.mp4"; cp "$E" "$N.json"
+            gh release upload ig-queue "$N.mp4" "$N.json" --repo "$R" --clobber && echo "queued $N"
+          done
+      - name: Is a Reel due?
+        id: due
+        run: |
+          ASSETS=$(gh release view ig-queue --repo "$R" --json assets -q '.assets[].name')
+          python3 scripts/ig_queue.py due $ASSETS >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+      - name: Post the Reel
+        if: steps.due.outputs.go == 'true' && env.HAS_IG == 'true'
+        env:
+          HAS_IG: ${{ secrets.IG_ACCESS_TOKEN != '' }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          N: ${{ steps.due.outputs.run }}
+        run: |
+          rm -rf q && mkdir q && gh release download ig-queue --repo "$R" -p "$N.json" -D q
+          URL="https://github.com/$R/releases/download/ig-queue/$N.mp4"
+          MEDIA=$(python -m shorts.instagram "$URL" "q/$N.json" | tee /dev/stderr | sed -n 's/.*media id \([0-9]*\).*/\1/p' | tail -1)
+          [ -n "$MEDIA" ] || exit 1
+          python3 scripts/ig_queue.py done "$N" "$MEDIA"
+          gh release delete-asset ig-queue "$N.mp4" --repo "$R" --yes || true
+          gh release delete-asset ig-queue "$N.json" --repo "$R" --yes || true
+          git config user.name "shorts-bot"; git config user.email "shorts-bot@users.noreply.github.com"
+          git add state/ig_queue.json && git commit -q -m "Instagram Reel posted (run $N)"
+          for i in 1 2 3 4; do git pull --rebase -q && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
+          exit 1
