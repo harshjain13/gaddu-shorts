@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 110
     env:
-      HAS_IG: ${{ secrets.IG_ACCESS_TOKEN != '' && vars.INSTAGRAM_ON == 'true' }}  # Instagram on hold (Harsh, 2026-12-17)
+      HAS_IG: ${{ secrets.IG_ACCESS_TOKEN != '' && secrets.IG_USER_ID != '' }}  # Instagram back on (Harsh, 2026-12-22); goes live once IG_USER_ID is set
     steps:
       - uses: actions/checkout@v4
 
