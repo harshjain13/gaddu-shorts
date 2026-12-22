@@ -15,7 +15,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: post-short
+  group: ig-backfill
   cancel-in-progress: false
 
 jobs:
