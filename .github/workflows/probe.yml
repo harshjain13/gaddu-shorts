@@ -9,13 +9,19 @@ jobs:
     timeout-minutes: 10
     steps:
       - run: |
-          B=https://datasets-server.huggingface.co
-          for d in ctr4si/reddit_tifu reddit_tifu HuggingFaceGECLM/REDDIT_submissions Fredithefish/Reddit-TIFU Asap7772/subreddit_data; do
-            echo "=== $d"
-            curl -s -m 60 "$B/is-valid?dataset=$d"; echo
-            curl -s -m 60 "$B/splits?dataset=$d" | head -c 6000; echo
-          done
-          for s in tifu relationship_advice pettyrevenge; do
-            echo "=== $s"
-            curl -s -m 90 -G "$B/filter" --data-urlencode "dataset=HuggingFaceGECLM/REDDIT_submissions" -d config=default -d split=$s -d length=1 --data-urlencode "where=\"score\">'9'" | head -c 2500; echo
-          done
+          q() { curl -s -m 45 -G "https://datasets-server.huggingface.co/filter" --data-urlencode "dataset=HuggingFaceGECLM/REDDIT_submissions" -d config=default -d split=$1 -d length=20 --data-urlencode "where=$2" > "$3.json"; }
+          q relationship_advice 'CAST("score" AS INTEGER)>=1000' ra-cast &
+          q tifu 'CAST("score" AS INTEGER)>=1000' tifu-cast &
+          q relationship_advice "\"score\">='9'" ra-str &
+          q tifu "\"score\">='9'" tifu-str &
+          wait
+          python3 - <<'PY'
+          import glob, json
+          for f in sorted(glob.glob("*.json")):
+              t = open(f).read()
+              try: d = json.loads(t)
+              except ValueError: print(f, "BAD", t[:200]); continue
+              if "rows" not in d: print(f, t[:300]); continue
+              print(f, d["num_rows_total"], d.get("partial"))
+              for r in d["rows"][:6]: print("   ", r["row"]["id"], r["row"]["score"], r["row"]["over_18"], r["row"]["is_self"], len((r["row"]["selftext"] or "").split()), r["row"]["title"][:60], r["truncated_cells"])
+          PY
