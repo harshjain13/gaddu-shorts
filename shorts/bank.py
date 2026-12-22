@@ -20,6 +20,32 @@ def ready(bucket: str, history: list[dict]) -> list[dict]:
     return [e for e in load(bucket) if e.get("script") and e["id"] not in posted]
 
 
+def next_entry(bucket: str, history: list[dict], wanted: str | None = None) -> dict:
+    if wanted:
+        return next(e for e in load(bucket) if e["id"] == wanted and e.get("script"))
+    left = ready(bucket, history)
+    if not left:
+        raise RuntimeError(f"no unposted {bucket} scripts left in the bank")
+    return left[0]
+
+
+def description(e: dict, first: str, hashtags: str) -> str:
+    return f"{first}\n\nSources:\n" + "\n".join(e["sources"]) + f"\n\nComputer-animated. {hashtags}"
+
+
+def history_episode(e: dict) -> dict:
+    """A bank entry as an episode for blocky_main (same shape as shorts.mystery makes)."""
+    lead = e["characters"][0]["id"]
+    shots = [{"actions": [], "crowd": "still", "events": [], "sfx": "none", "shake": False, "talking": None, "show": None,
+              "focus": lead, **line} for line in e["script"]]
+    return {"job": e["title"], "source_id": e["id"], "yt_title": e["yt_title"], "sticker_text": "",
+            "description": description(e, e["hook"] + " True story.", "#history #weirdhistory #facts #shorts"),
+            "tags": ["history", "weird history", "true story", "history facts", "did you know", "facts", e["title"]],
+            "ig_footer": "True story, computer-animated.", "mode": "cinema", "tone": "funny", "set": e["set"],
+            "extras": e.get("extras", 0),
+            "characters": [{"skin": "skin_light", **c} for c in e["characters"]], "shots": shots}
+
+
 def readme() -> str:
     out = ["# Idea bank", "", "Made by `python -m shorts.bank` from history.json and made.json: edit those, not this file.",
            "Where to find more: [sources.md](sources.md)."]

@@ -1,4 +1,4 @@
-"""One run = write a blocky-3D episode -> voice -> animate in Blender -> captions/sticker/SFX/music -> upload.
+"""One run = write a blocky-3D episode (or take the next history story from the bank) -> voice -> animate in Blender -> captions/sticker/SFX/music -> upload.
 
   python -m shorts.blocky_main               # full run, uploads publicly
   python -m shorts.blocky_main --no-upload   # make the video only
@@ -19,6 +19,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from shorts import bank  # noqa: E402
 from shorts import music as music_mod  # noqa: E402
 from shorts import sfx as sfx_mod  # noqa: E402
 from shorts import voice  # noqa: E402
@@ -27,8 +28,9 @@ HISTORY = ROOT / "state" / "history.json"
 FONTS = ROOT / "assets" / "fonts"
 FPS, RES = 24, (576, 1024)
 W, H = 1080, 1920
-FORMAT = os.environ.get("SHORTS_FORMAT", "mystery")  # mystery (cinematic stories) | comedy (office one-rule)
-if FORMAT == "mystery":
+FORMAT = os.environ.get("SHORTS_FORMAT", "mystery")  # mystery (cinematic stories) | history | comedy (office one-rule)
+CINEMATIC = FORMAT in ("mystery", "history")
+if CINEMATIC:
     NARRATOR = {"voice": os.environ.get("SHORTS_VOICE", "en-US-AndrewNeural"), "rate": "+28%", "pitch": "+0Hz"}
     PAD = 0.0  # no gaps: lines run straight into each other
 else:
@@ -193,7 +195,7 @@ def sfx_track(shots, total, work: Path) -> Path:
         seg = x[: max(len(track) - i, 0)]
         track[i:i + len(seg)] += seg * gain
 
-    if FORMAT != "mystery":
+    if not CINEMATIC:
         place("pop", 0.15, 0.5)
     for s in shots:
         if s["sfx"] == "sneeze":
@@ -212,6 +214,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-upload", action="store_true")
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--id", help="make this story from the bank instead of the next one (history only)")
     ap.add_argument("--privacy", default=os.environ.get("YT_PRIVACY", "public"))
     args = ap.parse_args()
 
@@ -221,7 +224,9 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     (ROOT / "out").mkdir(exist_ok=True)
 
-    if args.demo:
+    if FORMAT == "history":
+        ep = bank.history_episode(bank.next_entry("history", history, args.id))
+    elif args.demo:
         os.environ.setdefault("TTS_ENGINE", "espeak")
         ep = json.loads(json.dumps(MYSTERY_DEMO if FORMAT == "mystery" else DEMO))
         if FORMAT == "mystery":
@@ -244,10 +249,10 @@ def main() -> int:
         ff("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{PAD}", str(silence))
     for i, s in enumerate(ep["shots"]):
         mp3 = work / f"line_{i:02d}.mp3"
-        dur, words = voice.speak(s["line"] if FORMAT == "mystery" else s["line_hi"], NARRATOR, mp3)
+        dur, words = voice.speak(s["line"] if CINEMATIC else s["line_hi"], NARRATOR, mp3)
         wav = work / f"line_{i:02d}.wav"
         ff("-i", str(mp3), "-ar", "44100", "-ac", "1", str(wav))
-        if FORMAT == "mystery":
+        if CINEMATIC:
             dur, words = trim_silence(wav, words)
         seg = dur + PAD
         alines.append(f"file '{wav.name}'")
@@ -257,7 +262,7 @@ def main() -> int:
         if s.get("sfx") == "sneeze" or any(a.get("action") == "sneeze" for a in s.get("actions", [])):
             hold = max(0.0, 1.6 - seg)
         if i == len(ep["shots"]) - 1:
-            hold += 0.5 if FORMAT == "mystery" else 0.6
+            hold += 0.5 if CINEMATIC else 0.6
         if hold > 0.01:
             extra = work / f"hold_{i:02d}.wav"
             ff("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{hold:.3f}", str(extra))
@@ -273,7 +278,7 @@ def main() -> int:
     sb = {"fps": FPS, "res": list(RES), "set": ep["set"], "extras": ep.get("extras", 4), "mode": ep.get("mode", ""),
           "signs": ep.get("signs", []),
           "seed": random.randint(1, 10**6), "characters": ep["characters"],
-          "shots": [{k: s.get(k) for k in ("camera", "focus", "actions", "talking", "crowd", "shake", "events")}
+          "shots": [{k: s.get(k) for k in ("camera", "focus", "actions", "talking", "crowd", "shake", "events", "show")}
                     | {"start": s["t0"], "end": s["t1"]} for s in ep["shots"]]}
     (work / "storyboard.json").write_text(json.dumps(sb, ensure_ascii=False, indent=1))
     frames = work / "frames"
@@ -289,7 +294,7 @@ def main() -> int:
 
     ass = build_ass(ep["shots"], total, ep["sticker_text"], work / "captions.ass")
     fx = sfx_track(ep["shots"], total, work)
-    if FORMAT == "mystery":
+    if CINEMATIC:
         warm = ep.get("tone") in ("heartwarming", "funny")
         bgm, mvol = music_mod.dark_drone(total + 1, work / "music.wav", warm=warm), 0.26
         look = ("eq=saturation=1.08,vignette=PI/6," if warm
@@ -312,14 +317,18 @@ def main() -> int:
     print(f"[4/5] Rendered {out} ({total:.1f}s)", flush=True)
 
     entry = {"time": stamp, "job": ep["job"], "title": ep["yt_title"], "format": FORMAT}
+    if ep.get("source_id"):
+        entry["source_id"] = ep["source_id"]
     if args.no_upload or args.demo:
         print("[5/5] Upload skipped", flush=True)
-        if not args.demo:
+        if not args.demo and not ep.get("source_id"):
             history.append(entry)
             HISTORY.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n")
         return 0
     from shorts.upload import upload
-    desc = ep["description"] + "\n\nAI-written, computer-animated fictional story."
+    desc = ep["description"]
+    if FORMAT != "history":
+        desc += "\n\nAI-written, computer-animated fictional story."
     res = upload(str(out), ep["yt_title"], desc, ep.get("tags", []), privacy=args.privacy)
     entry.update(video_id=res["id"], privacy=res["privacy"])
     history.append(entry)
