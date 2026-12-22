@@ -2,20 +2,30 @@
 import json
 import os
 import re
+import time
 
 import requests
 
 API = "https://generativelanguage.googleapis.com/v1beta"
 
 
-def _pick_model(key: str) -> str:
-    """Use GEMINI_MODEL if set, else the newest non-lite text 'flash' model the key can use."""
-    if os.environ.get("GEMINI_MODEL"):
-        return os.environ["GEMINI_MODEL"]
-    r = requests.get(f"{API}/models", params={"key": key, "pageSize": 200}, timeout=30)
-    r.raise_for_status()
+def _get_models(key: str) -> list[dict]:
+    for attempt in range(4):
+        try:
+            r = requests.get(f"{API}/models", params={"key": key, "pageSize": 200}, timeout=30)
+            if r.status_code == 200:
+                return r.json().get("models", [])
+            err = str(r.status_code)
+        except requests.RequestException as e:
+            err = type(e).__name__  # the full message would include the key
+        time.sleep(5 * 3 ** attempt)
+    raise RuntimeError(f"Gemini model list failed: {err}")
+
+
+def _models(key: str) -> list[str]:
+    """Non-lite text 'flash' models the key can use, best first: GEMINI_MODEL if set, then the newest."""
     cands = []
-    for m in r.json().get("models", []):
+    for m in _get_models(key):
         name = m["name"].split("/")[-1]
         if "generateContent" not in m.get("supportedGenerationMethods", []):
             continue
@@ -26,10 +36,46 @@ def _pick_model(key: str) -> str:
         ver = tuple(int(p) for p in re.findall(r"\d+", name.split("-flash")[0]))
         preview = "preview" in name
         cands.append((not preview, ver, name))
-    if not cands:
+    names = [name for *_, name in sorted(cands, reverse=True)]
+    if os.environ.get("GEMINI_MODEL"):
+        names = [os.environ["GEMINI_MODEL"]] + [n for n in names if n != os.environ["GEMINI_MODEL"]]
+    if not names:
         raise RuntimeError("No Gemini flash model available for this key; set GEMINI_MODEL")
-    cands.sort()
-    return cands[-1][2]
+    return names
+
+
+def _pick_model(key: str) -> str:
+    return _models(key)[0]
+
+
+def gemini_json(prompt: str, models: list[str], temperature: float = 0.8, thinking: int = 1500) -> tuple[dict, str]:
+    """Asks Gemini for a JSON object and returns it with the model that answered. Waits out overloads and timeouts,
+    and moves on to the next model when one keeps failing."""
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature, "responseMimeType": "application/json",
+                                 "thinkingConfig": {"thinkingBudget": thinking}}}
+    err = None
+    for attempt, wait in enumerate((5, 20, 45, 90, 0)):
+        model = models[min(attempt // 2, len(models) - 1)]
+        try:
+            r = requests.post(f"{API}/models/{model}:generateContent", params={"key": os.environ["GEMINI_API_KEY"]},
+                              json=body, timeout=240)
+            if r.status_code == 200:
+                out = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                if isinstance(out, dict):
+                    return out, model
+                err = "not a JSON object"
+            else:
+                err = f"{r.status_code} {r.text[:200]}"
+                if r.status_code == 400 and "thinking" in r.text.lower():
+                    body["generationConfig"].pop("thinkingConfig", None)
+        except requests.RequestException as e:
+            err = type(e).__name__  # the full message would include the key
+        except (ValueError, KeyError, IndexError, TypeError) as e:
+            err = f"bad answer: {e!r}"[:200]
+        print(f"  Gemini {model}: {err}", flush=True)
+        time.sleep(wait)
+    raise RuntimeError(f"Gemini kept failing: {err}")
 
 
 PROMPT = """You write viral, absurd, desi-comedy YouTube Shorts starring an ORIGINAL recurring AI character.

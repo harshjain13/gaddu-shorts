@@ -18,7 +18,7 @@ import time
 
 import requests
 
-from shorts.writer import API, _pick_model
+from shorts.writer import _models, gemini_json
 
 DATASETS = "https://datasets-server.huggingface.co/filter"
 BACKUPS = [  # dataset, config, text column, subreddit
@@ -216,8 +216,7 @@ def queued(used: set[str]) -> list[dict]:
 
 def write_reddit(used: set[str]) -> list[dict]:
     """Writes one new story. Returns its videos in posting order: one episode, or two for a long post."""
-    key = os.environ["GEMINI_API_KEY"]
-    model = _pick_model(key)
+    models = _models(os.environ["GEMINI_API_KEY"])
     cands = queued(used) or candidates(used)
     if len(cands) < 3:
         seen = {p["id"] for p in cands}
@@ -231,22 +230,8 @@ def write_reddit(used: set[str]) -> list[dict]:
         shape = {k: v.format(words=words) for k, v in (TWO_PARTS if two else ONE_PART).items()}
         prompt = PROMPT.format(sub=p["subreddit"], score=p.get("score", 0), comments=p.get("num_comments", 0),
                                title=p["title"], text=p["selftext"], **shape)
-        body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.8, "responseMimeType": "application/json",
-                                     "thinkingConfig": {"thinkingBudget": 1500}}}
         for _ in range(2):
-            try:
-                r = requests.post(f"{API}/models/{model}:generateContent", params={"key": key}, json=body, timeout=240)
-                if r.status_code == 400 and "thinking" in r.text.lower():
-                    body["generationConfig"].pop("thinkingConfig", None)
-                    continue
-                if r.status_code != 200:
-                    err = f"{r.status_code} {r.text[:200]}"
-                    continue
-                ep = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-            except Exception as e:  # timeout or malformed JSON: retry
-                err = repr(e)
-                continue
+            ep, model = gemini_json(prompt, models)
             if not ep.get("safe", False):
                 err = f"post {p['id']} judged unsafe"
                 break

@@ -2,6 +2,7 @@
 
   python -m shorts.reddit_main               # full run, uploads one video publicly
   python -m shorts.reddit_main --no-upload   # make a new story's video(s) only, both parts if it has two
+  python -m shorts.reddit_main --refill      # only write spare stories
   python -m shorts.reddit_main --demo        # offline test: canned two-part story, no Gemini/archive
 
 Finished scripts wait in state/reddit_ready.json in posting order: part 2 goes out in the slot after part 1, and a
@@ -26,7 +27,8 @@ from shorts.blocky_main import esc, ff, trim_silence, ts  # noqa: E402
 
 HISTORY = ROOT / "state" / "history.json"
 READY = ROOT / "state" / "reddit_ready.json"
-SPARE_STORIES = 2
+SPARE_STORIES = 4
+NEW_PER_RUN = 2  # writes at most this many spares after each post
 FONTS = ROOT / "assets" / "fonts"
 FONT = FONTS / "Montserrat-ExtraBold.ttf"
 W, H = 1080, 1920
@@ -240,7 +242,9 @@ def next_up(history: list[dict], ready: list[dict]) -> list[dict]:
 def refill(history: list[dict], ready: list[dict]) -> None:
     """Keep spare stories written ahead. The video is already posted, so a failure here only gets logged."""
     from shorts.reddit import write_reddit
-    while len({e["source_id"] for e in ready if e.get("part") != 2}) < SPARE_STORIES:
+    for _ in range(NEW_PER_RUN):
+        if len({e["source_id"] for e in ready if e.get("part") != 2}) >= SPARE_STORIES:
+            return
         try:
             ready += write_reddit(used_ids(history, ready))
         except Exception as e:
@@ -252,11 +256,15 @@ def refill(history: list[dict], ready: list[dict]) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-upload", action="store_true")
+    ap.add_argument("--refill", action="store_true")
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--privacy", default=os.environ.get("YT_PRIVACY", "public"))
     args = ap.parse_args()
 
     history, ready = load(HISTORY), load(READY)
+    if args.refill:
+        refill(history, ready)
+        return 0
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M")
 
     def paths(ep):

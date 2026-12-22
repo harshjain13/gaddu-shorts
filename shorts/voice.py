@@ -3,6 +3,7 @@ import asyncio
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
 
 
@@ -60,15 +61,16 @@ def speak(text: str, cfg: dict, out: Path) -> tuple[float, list[dict]]:
     engine = os.environ.get("TTS_ENGINE", "edge")
     words = []
     if engine == "edge":
-        for attempt in range(3):
+        for attempt in range(5):
             try:
                 words = asyncio.run(_edge(text, cfg, out))
                 break
             except Exception:
                 if attempt == 1 and cfg.get("voice", "").startswith("en-") and cfg.get("voice") != "en-US-GuyNeural":
                     cfg = dict(cfg, voice="en-US-GuyNeural")  # fallback if the chosen voice is unavailable
-                if attempt == 2:
+                if attempt == 4:
                     raise
+                time.sleep(5 * 2 ** attempt)
     else:
         words = _espeak(text, cfg, out)
     dur = _probe_duration(out)

@@ -6,6 +6,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
+from httplib2 import HttpLib2Error
 
 SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
@@ -50,15 +51,20 @@ def upload(path: str, title: str, description: str, tags: list[str], privacy: st
     while resp is None:
         try:
             _, resp = req.next_chunk()
-        except HttpError as e:
-            if e.resp.status in (500, 502, 503, 504) and retries < 5:
+        except (HttpError, OSError, HttpLib2Error) as e:  # the upload resumes where it stopped
+            if (not isinstance(e, HttpError) or e.resp.status in (500, 502, 503, 504)) and retries < 5:
                 retries += 1
                 time.sleep(2 ** retries)
                 continue
             raise
     vid = resp["id"]
     # Read back what YouTube actually set, so a forced-private upload is noticed rather than silent.
+    # The video is up by now, so a failed check must not fail the run: it would be posted again.
     time.sleep(5)
-    info = yt.videos().list(part="status", id=vid).execute()["items"][0]["status"]
+    try:
+        info = yt.videos().list(part="status", id=vid).execute(num_retries=3)["items"][0]["status"]
+    except Exception as e:
+        print(f"Could not read back the video status: {e!r}"[:200], flush=True)
+        info = {"privacyStatus": privacy}
     return {"id": vid, "url": f"https://youtube.com/shorts/{vid}", "privacy": info.get("privacyStatus"),
             "upload_status": info.get("uploadStatus")}
