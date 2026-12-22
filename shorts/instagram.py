@@ -106,7 +106,27 @@ def refresh_token() -> str | None:
     return r.json().get("access_token") if r.status_code == 200 else None
 
 
+def check() -> None:
+    """Prints what the token and account ID can see (never the token itself)."""
+    tok = os.environ["IG_ACCESS_TOKEN"].strip()
+    uid = os.environ.get("IG_USER_ID", "").strip()
+    h = _host(tok)
+    print("token kind:", "Instagram-login (IG...)" if tok.startswith("IG") else
+          "Facebook/system-user (EAA...)" if tok.startswith("EAA") else f"other ({len(tok)} chars)")
+    print("IG_USER_ID length:", len(uid), "starts 1784:", uid.startswith("1784"))
+    for path, fields in (("me", "id,name,username,user_id"), (uid, "id,username,name"),
+                         ("me/accounts", "name,instagram_business_account{id,username}")):
+        if not path:
+            continue
+        r = requests.get(f"{h}/{VER}/{path}", params={"fields": fields, "access_token": tok}, timeout=30)
+        body = json.dumps(r.json())[:500].replace(uid, "<IG_USER_ID>") if uid else json.dumps(r.json())[:500]
+        print(f"GET {path if path != uid else '<IG_USER_ID>'} -> {r.status_code} {body}")
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--check":
+        check()
+        sys.exit(0)
     if sys.argv[1] == "--refresh":
         if not os.environ["IG_ACCESS_TOKEN"].startswith("IG"):
             print("Token never expires; nothing to refresh")

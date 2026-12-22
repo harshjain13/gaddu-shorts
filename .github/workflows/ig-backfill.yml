@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       runs:
-        description: "Run numbers of 'Post a Short' runs, space separated, oldest first"
+        description: "Run numbers of 'Post a Short' runs, space separated, oldest first (or: check)"
         required: true
         type: string
 
@@ -27,7 +27,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
+      - name: Check the Instagram connection
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python -m shorts.instagram --check
       - name: Post each old video as a Reel
+        if: inputs.runs != 'check' 
         env:
           GH_TOKEN: ${{ github.token }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
