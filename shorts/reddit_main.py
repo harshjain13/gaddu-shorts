@@ -2,6 +2,7 @@
 
   python -m shorts.reddit_main               # full run, uploads one video publicly
   python -m shorts.reddit_main --no-upload   # make a new story's video(s) only, both parts if it has two
+  python -m shorts.reddit_main --refill      # only write spare stories
   python -m shorts.reddit_main --demo        # offline test: canned two-part story, no Gemini/archive
 
 Finished scripts wait in state/reddit_ready.json in posting order: part 2 goes out in the slot after part 1, and a
@@ -26,7 +27,8 @@ from shorts.blocky_main import esc, ff, trim_silence, ts  # noqa: E402
 
 HISTORY = ROOT / "state" / "history.json"
 READY = ROOT / "state" / "reddit_ready.json"
-SPARE_STORIES = 2
+SPARE_STORIES = 4
+NEW_PER_RUN = 2  # writes at most this many spares after each post
 FONTS = ROOT / "assets" / "fonts"
 FONT = FONTS / "Montserrat-ExtraBold.ttf"
 W, H = 1080, 1920
@@ -96,10 +98,11 @@ def post_card(ep: dict, out: Path) -> Path:
     d.polygon([(x, fy + 26 * scale), (x + 16 * scale, fy + 4 * scale), (x + 32 * scale, fy + 26 * scale)], fill=(255, 69, 0, 255))
     d.rectangle((x + 9 * scale, fy + 24 * scale, x + 23 * scale, fy + 38 * scale), fill=(255, 69, 0, 255))
     d.text((x + 44 * scale, fy + 22 * scale), fmt_count(int(ep.get("score") or 0)), font=f_small, fill=grey, anchor="lm")
-    x += 190 * scale
-    d.rounded_rectangle((x, fy + 6 * scale, x + 36 * scale, fy + 32 * scale), radius=9 * scale, outline=grey, width=4 * scale)
-    d.polygon([(x + 8 * scale, fy + 30 * scale), (x + 8 * scale, fy + 42 * scale), (x + 20 * scale, fy + 30 * scale)], fill=grey)
-    d.text((x + 50 * scale, fy + 22 * scale), fmt_count(int(ep.get("comments") or 0)), font=f_small, fill=grey, anchor="lm")
+    if ep.get("comments"):  # some sources have no comment count
+        x += 190 * scale
+        d.rounded_rectangle((x, fy + 6 * scale, x + 36 * scale, fy + 32 * scale), radius=9 * scale, outline=grey, width=4 * scale)
+        d.polygon([(x + 8 * scale, fy + 30 * scale), (x + 8 * scale, fy + 42 * scale), (x + 20 * scale, fy + 30 * scale)], fill=grey)
+        d.text((x + 50 * scale, fy + 22 * scale), fmt_count(int(ep["comments"])), font=f_small, fill=grey, anchor="lm")
     d.text((cw * scale - 44 * scale, fy + 22 * scale), "Share", font=f_small, fill=grey, anchor="rm")
     img = img.resize((cw, ch), Image.LANCZOS)
     img.save(out)
@@ -239,7 +242,9 @@ def next_up(history: list[dict], ready: list[dict]) -> list[dict]:
 def refill(history: list[dict], ready: list[dict]) -> None:
     """Keep spare stories written ahead. The video is already posted, so a failure here only gets logged."""
     from shorts.reddit import write_reddit
-    while len({e["source_id"] for e in ready if e.get("part") != 2}) < SPARE_STORIES:
+    for _ in range(NEW_PER_RUN):
+        if len({e["source_id"] for e in ready if e.get("part") != 2}) >= SPARE_STORIES:
+            return
         try:
             ready += write_reddit(used_ids(history, ready))
         except Exception as e:
@@ -251,11 +256,15 @@ def refill(history: list[dict], ready: list[dict]) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-upload", action="store_true")
+    ap.add_argument("--refill", action="store_true")
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--privacy", default=os.environ.get("YT_PRIVACY", "public"))
     args = ap.parse_args()
 
     history, ready = load(HISTORY), load(READY)
+    if args.refill:
+        refill(history, ready)
+        return 0
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M")
 
     def paths(ep):

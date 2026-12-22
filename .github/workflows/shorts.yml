@@ -3,11 +3,11 @@ name: Post a Short
 on:
   schedule:
     # GitHub sometimes delays or drops scheduled runs, so this fires every hour and the "gate" job below only
-    # lets a run through when that slot hasn't been posted yet. 3 posts a day (UTC -> IST):
-    # A 03-05 (~9 AM), B 07-10 (~1 PM), C 13-17 (~7 PM).
+    # lets a run through when a post is due. 3 posts a day, due at 03, 07 and 13 UTC (~9 AM, 1 PM, 7 PM IST);
+    # see shorts/gate.py. A missed post is made up later the same day.
     # Was 5/day until 2026-12-19: the 4th and 5th posts of each day got ~0 views, so cut back to 3.
     # Missed hours are made up by the next hourly run; cron-job.org also triggers hourly at :10.
-    - cron: "23 3-17 * * *"
+    - cron: "23 3-18 * * *"
   workflow_dispatch:
     inputs:
       upload:
@@ -23,7 +23,7 @@ on:
         type: string
         default: ""
       auto:
-        description: "Started by the outside timer (cron-job.org): only post if this slot isn't done yet"
+        description: "Started by the outside timer (cron-job.org): only post if one is due"
         type: boolean
         default: false
 
@@ -42,22 +42,13 @@ jobs:
       go: ${{ steps.slot.outputs.go }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}  # the newest commit, not the one from when this run was queued: a run that waited
+                                  # for another to finish must see what that one just posted
       - id: slot
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.auto }}" != "true" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import datetime as dt, json, pathlib
-          def slot(h):
-              return {3: "A", 4: "A", 5: "A", 7: "B", 8: "B", 9: "B", 10: "B",
-                      13: "C", 14: "C", 15: "C", 16: "C", 17: "C"}.get(h)
-          now = dt.datetime.now(dt.timezone.utc)
-          s = slot(now.hour)
-          p = pathlib.Path("state/history.json")
-          hist = json.loads(p.read_text()) if p.exists() else []
-          done = any(e.get("video_id") and e.get("time", "").startswith(now.strftime("%Y%m%d"))
-                     and slot(int(e["time"][9:11])) == s for e in hist)
-          print("go=" + ("true" if s and not done else "false"))
-          PY
+          python3 shorts/gate.py >> "$GITHUB_OUTPUT"
 
   short:
     needs: gate
@@ -65,9 +56,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 110
     env:
-      HAS_IG: ${{ secrets.IG_ACCESS_TOKEN != '' && vars.INSTAGRAM_ON == 'true' }}  # Instagram on hold (Harsh, 2026-12-17)
+      HAS_IG: ${{ secrets.IG_ACCESS_TOKEN != '' && secrets.IG_USER_ID != '' }}  # Instagram back on (Harsh, 2026-12-22); goes live once IG_USER_ID is set
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}  # the newest commit, not the one from when this run was queued: a run that waited
+                                  # for another to finish must see what that one just posted
 
       - uses: actions/setup-python@v5
         with:
@@ -77,8 +71,12 @@ jobs:
       - name: Install ffmpeg, Blender and fonts
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list  # unrelated repo that sometimes breaks apt
-          sudo apt-get update -q || true
-          sudo apt-get install -y -q ffmpeg fonts-noto-core blender xvfb
+          for i in 1 2 3; do
+            sudo apt-get update -q || true
+            sudo apt-get install -y -q ffmpeg fonts-noto-core blender xvfb && exit 0
+            sleep $((i*20))
+          done
+          exit 1
 
       - run: pip install -r requirements.txt
 
@@ -152,5 +150,5 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -q -m "Episode log update"
           # Losing this would post the same part twice, so retry if another job pushed first.
-          for i in 1 2 3 4; do git pull --rebase -q && git push -q && exit 0; sleep $((i*5)); done
+          for i in 1 2 3 4; do git pull --rebase -q && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*5)); done
           exit 1
