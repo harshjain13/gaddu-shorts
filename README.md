@@ -9,7 +9,8 @@ Writes, animates, voices, edits and posts three English Shorts a day via GitHub 
 | `made` | "Congratulations, you've made a..." builds | `bank/made.json` | `shorts/made_main.py`, `blocky/build.py` |
 
 `shorts/run.py` picks whose turn it is and tries the next bucket if one can't make a video. `shorts/gate.py` decides when a
-post is due. Setup: see [SETUP.md](SETUP.md).
+post is due. Reddit scripts waiting to post are in `state/reddit_ready.json`; put post links in `state/reddit_queue.json` to pick
+stories by hand. Setup: see [SETUP.md](SETUP.md).
 
 ## Adding ideas
 
