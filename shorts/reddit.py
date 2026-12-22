@@ -33,7 +33,8 @@ BIG = {"AmItheAsshole", "AITAH", "TrueOffMyChest", "confession", "tifu"}  # busy
 TWO_PART_WORDS = 450  # posts at least this long are told in two parts
 MAX_POST_WORDS = 3500
 UA = {"User-Agent": "story-shorts/1.0 (+https://github.com/harshjain13/gaddu-shorts)"}
-BAD = re.compile(r"\b(suicid|self.harm|rape|sexual|abus|molest|overdos|died|death|funeral|cancer|nsfw|porn|kink)",
+BAD = re.compile(r"\b(suicid|self.harm|rape|sexual|abus|molest|overdos|died|death|funeral|cancer|nsfw|porn|kink|sex|masturbat|orgasm|"
+                 r"penis|vagina|threesome|slut|whore|drugged)",
                  re.I)
 
 
