@@ -110,11 +110,17 @@ def check() -> None:
     """Prints what the token and account ID can see (never the token itself)."""
     tok = os.environ["IG_ACCESS_TOKEN"].strip()
     uid = os.environ.get("IG_USER_ID", "").strip()
-    h = _host(tok)
+    print("token starts:", tok[:2].isalpha() and tok[:2] or "?", "| has whitespace:", any(c.isspace() for c in tok))
+    for h in ("https://graph.instagram.com", "https://graph.facebook.com"):
+        print("== host", h)
+        _check_host(h, tok, uid)
+
+
+def _check_host(h, tok, uid):
     print("token kind:", "Instagram-login (IG...)" if tok.startswith("IG") else
           "Facebook/system-user (EAA...)" if tok.startswith("EAA") else f"other ({len(tok)} chars)")
     print("IG_USER_ID length:", len(uid), "starts 1784:", uid.startswith("1784"))
-    for path, fields in (("me", "id,name,username,user_id"), (uid, "id,username,name"),
+    for path, fields in (("me", "id,username" if "instagram" in h else "id,name"), (uid, "id,username,name"),
                          ("me/accounts", "name,instagram_business_account{id,username}")):
         if not path:
             continue
