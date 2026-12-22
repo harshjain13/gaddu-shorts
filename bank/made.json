@@ -1,0 +1,470 @@
+[
+ {
+  "id": "wheelbarrow",
+  "title": "Wheelbarrow",
+  "hook": "Take one wheel. Just one.",
+  "steps": [
+   "one wheel",
+   "an axle",
+   "two long handles",
+   "a tray in the middle",
+   "two legs"
+  ],
+  "payoff": "Congratulations, you've made a wheelbarrow. In 1797 a traveller in China saw a fleet of them with sails.",
+  "facts": [
+   "The earliest evidence is Chinese art from the Han dynasty; a Chengdu mural is dated 118 AD.",
+   "It is a lever: the load sits between the wheel and you.",
+   "Andreas van Braam Houckgeest described sail-assisted wheelbarrows near Shandong in 1797."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Wheelbarrow"
+  ],
+  "yt_title": "How to make this from ONE wheel 🛞 #shorts",
+  "final": 6,
+  "script": [
+   {"line": "Take one wheel. Just one.", "highlight": "one", "add": "1 WHEEL"},
+   {"line": "Put an axle through it.", "highlight": "axle", "add": "+ AXLE"},
+   {"line": "Now add two long handles.", "highlight": "handles", "add": "+ 2 HANDLES"},
+   {"line": "Drop a tray in the middle.", "highlight": "tray", "add": "+ TRAY"},
+   {"line": "Two legs, so it stands up when you get tired.", "highlight": "legs", "add": "+ 2 LEGS"},
+   {"line": "The load sits between you and the wheel, so the wheel does half the lifting.", "highlight": "half"},
+   {"line": "Congratulations! You've made a wheelbarrow.", "highlight": "wheelbarrow", "add": "WHEELBARROW"},
+   {"line": "In 1797, a traveller in China saw a whole fleet of them, with sails. Sailing. On land.", "highlight": "sails", "add": "+ SAIL"}
+  ]
+ },
+ {
+  "id": "flour-mill",
+  "title": "Flour mill",
+  "hook": "Take a wheel, and throw it in a river.",
+  "steps": [
+   "a wheel",
+   "paddles",
+   "a river",
+   "a gear on the axle",
+   "a second gear, turned sideways",
+   "two heavy stones",
+   "grain"
+  ],
+  "payoff": "Congratulations, you've made a flour mill. In 1086 England already had 5,624 of them.",
+  "facts": [
+   "The pit wheel on the axle drives a smaller gear, so the shaft spins faster than the wheel.",
+   "Only the top stone turns; the bottom one stays still.",
+   "The Domesday survey of 1086 counted 5,624 water mills in England."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Gristmill"
+  ],
+  "yt_title": "Throw a wheel in a river, get bread 🍞 #shorts",
+  "final": 8,
+  "script": [
+   {"line": "Take a wheel.", "highlight": "wheel", "add": "1 WHEEL"},
+   {"line": "Nail some paddles to it.", "highlight": "paddles", "add": "+ PADDLES"},
+   {"line": "Now throw it in a river. It spins, all day, for free.", "highlight": "free", "add": "+ RIVER"},
+   {"line": "Put a big gear on the axle.", "highlight": "gear", "add": "+ BIG GEAR"},
+   {"line": "Add a small gear, turned sideways. Now it spins faster.", "highlight": "faster", "add": "+ SMALL GEAR"},
+   {"line": "Stack two heavy stones. The top one turns, the bottom one never moves.", "highlight": "stones", "add": "+ 2 STONES"},
+   {"line": "Pour grain in the hole.", "highlight": "grain", "add": "+ GRAIN"},
+   {"line": "And flour falls out of the side.", "highlight": "flour"},
+   {"line": "Congratulations! You've made a flour mill.", "highlight": "mill", "add": "FLOUR MILL"},
+   {"line": "By the year 1086, England already had more than five thousand of them.", "highlight": "thousand"}
+  ]
+ },
+ {
+  "id": "power-station",
+  "title": "Nuclear power station",
+  "hook": "Take a wheel. We're going to power a city with it.",
+  "steps": [
+   "a wheel",
+   "blades",
+   "steam to push it",
+   "a magnet on the shaft",
+   "copper wire around the magnet",
+   "something hot to boil the water: uranium"
+  ],
+  "payoff": "Congratulations, you've made a nuclear power station. It's a giant kettle.",
+  "facts": [
+   "Fission heats water, steam spins a turbine, and the turbine turns a generator."
+  ],
+  "sources": [
+   "https://www.energy.gov/ne/articles/nuclear-101-how-does-nuclear-reactor-work",
+   "https://www.nrc.gov/reading-rm/basic-ref/students/science-101/how-does-nuclear-power-plant-make-electricity.html"
+  ],
+  "yt_title": "How to make a nuclear power station ☢️ #shorts",
+  "final": 7,
+  "script": [
+   {"line": "Take a wheel. We're going to power a city with it.", "highlight": "city", "add": "1 WHEEL"},
+   {"line": "Give it blades, like a fan.", "highlight": "blades", "add": "+ BLADES"},
+   {"line": "Blow steam at it, and it spins.", "highlight": "steam", "add": "+ STEAM"},
+   {"line": "Stick a magnet on the same shaft.", "highlight": "magnet", "add": "+ MAGNET"},
+   {"line": "Wrap copper wire around the magnet. When it spins, you get electricity.", "highlight": "electricity", "add": "+ COPPER WIRE"},
+   {"line": "But we need steam. So boil some water.", "highlight": "boil", "add": "+ WATER"},
+   {"line": "And to boil it, drop in some hot uranium.", "highlight": "uranium", "add": "+ URANIUM"},
+   {"line": "Congratulations! You've made a nuclear power station.", "highlight": "nuclear", "add": "NUCLEAR POWER STATION"},
+   {"line": "Yes. The most advanced machine on Earth is a giant kettle.", "highlight": "kettle"}
+  ]
+ },
+ {
+  "id": "ferris-wheel",
+  "title": "Ferris wheel",
+  "hook": "Take a bicycle wheel, and make it 80 metres tall.",
+  "steps": [
+   "a wheel",
+   "a 46-ton axle",
+   "two towers",
+   "36 cabins",
+   "two steam engines"
+  ],
+  "payoff": "Congratulations, you've made the first Ferris wheel. Chicago built it to beat the Eiffel Tower.",
+  "facts": [
+   "It opened in Chicago on 21 June 1893 and was 264 feet (80 m) high.",
+   "36 cars held up to 60 people each.",
+   "About 1.5 million people paid 50 cents for a 20-minute ride."
+  ],
+  "sources": [
+   "https://lemelson.mit.edu/resources/george-ferris",
+   "https://www.smithsonianmag.com/history/history-ferris-wheel-180955300/"
+  ],
+  "yt_title": "They built this to beat the Eiffel Tower 🎡 #shorts",
+  "final": 5,
+  "script": [
+   {"line": "Take a wheel, and make it eighty metres tall.", "highlight": "eighty", "add": "80 M WHEEL"},
+   {"line": "Push an axle through it. This one weighs over forty tons.", "highlight": "forty", "add": "+ 40 TON AXLE"},
+   {"line": "Hold it up with two towers.", "highlight": "towers", "add": "+ 2 TOWERS"},
+   {"line": "Hang thirty six cabins on it. Each one fits sixty people.", "highlight": "sixty", "add": "+ 36 CABINS"},
+   {"line": "Now add two steam engines to turn it.", "highlight": "engines", "add": "+ 2 STEAM ENGINES"},
+   {"line": "Congratulations! You've made the first Ferris wheel.", "highlight": "Ferris", "add": "FERRIS WHEEL"},
+   {"line": "Chicago wanted something to beat the Eiffel Tower. So in 1893, George Ferris built one that moves.", "highlight": "moves"}
+  ]
+ },
+ {
+  "id": "electric-motor",
+  "title": "Electric motor",
+  "hook": "Take a loop of wire, and make it spin forever.",
+  "steps": [
+   "a loop of copper wire",
+   "an axle",
+   "a magnet on each side",
+   "a battery",
+   "a ring split in half that flips the current every half turn"
+  ],
+  "payoff": "Congratulations, you've made an electric motor. There's one in every fan, drill and electric car.",
+  "facts": [
+   "The commutator reverses the current each half turn so the push always goes the same way."
+  ],
+  "sources": [
+   "https://www.explainthatstuff.com/electricmotors.html"
+  ],
+  "yt_title": "Make a wire spin FOREVER ⚡ #shorts",
+  "final": 7,
+  "script": [
+   {"line": "Take a loop of copper wire. We're going to make it spin.", "highlight": "spin", "add": "WIRE LOOP"},
+   {"line": "Put it on an axle.", "highlight": "axle", "add": "+ AXLE"},
+   {"line": "Add a magnet on each side.", "highlight": "magnet", "add": "+ 2 MAGNETS"},
+   {"line": "Connect a battery, and the magnets push the wire around.", "highlight": "push", "add": "+ BATTERY"},
+   {"line": "But after half a turn, they push it back again. So it just wobbles.", "highlight": "wobbles"},
+   {"line": "Here's the trick. Cut a metal ring in half. Every half turn, it flips the current.", "highlight": "flips", "add": "+ SPLIT RING"},
+   {"line": "Now it never stops. Stick a fan on the end.", "highlight": "never", "add": "+ FAN"},
+   {"line": "Congratulations! You've made an electric motor.", "highlight": "motor", "add": "ELECTRIC MOTOR"},
+   {"line": "The same idea spins your fan, your drill, and your washing machine.", "highlight": "spins"}
+  ]
+ },
+ {
+  "id": "loudspeaker",
+  "title": "Loudspeaker",
+  "hook": "Take a magnet and a paper cone.",
+  "steps": [
+   "a magnet",
+   "a coil of wire",
+   "a paper cone glued to the coil",
+   "a frame",
+   "a music signal"
+  ],
+  "payoff": "Congratulations, you've made a loudspeaker. Shout into it and it works backwards, as a microphone.",
+  "facts": [
+   "Current makes the coil an electromagnet that is pushed and pulled by the magnet, moving the cone.",
+   "A microphone does the opposite job."
+  ],
+  "sources": [
+   "https://explainthatstuff.com/loudspeakers.html",
+   "https://www.rigb.org/how-speakers-microphones-work"
+  ],
+  "yt_title": "Your speaker is just a paper cone 🔊 #shorts",
+  "final": 6,
+  "script": [
+   {"line": "Take a magnet.", "highlight": "magnet", "add": "MAGNET"},
+   {"line": "Slide a coil of copper wire over it.", "highlight": "coil", "add": "+ WIRE COIL"},
+   {"line": "Glue a paper cone to the coil.", "highlight": "cone", "add": "+ PAPER CONE"},
+   {"line": "Put electricity in the coil, and it becomes a magnet too. So the big one pushes it, and pulls it.", "highlight": "pushes"},
+   {"line": "Hold it all in a frame.", "highlight": "frame", "add": "+ FRAME"},
+   {"line": "Now plug in a song. The cone shakes hundreds of times a second.", "highlight": "shakes", "add": "+ A SONG"},
+   {"line": "Congratulations! You've made a loudspeaker.", "highlight": "loudspeaker", "add": "LOUDSPEAKER"},
+   {"line": "And if you shout into it, it works backwards. That's a microphone.", "highlight": "microphone"}
+  ]
+ },
+ {
+  "id": "phonograph",
+  "title": "Phonograph",
+  "hook": "Take a sheet of tin foil, and shout at it.",
+  "steps": [
+   "a metal cylinder",
+   "tin foil around it",
+   "a thin disc that shakes when you speak",
+   "a needle on the disc",
+   "a crank"
+  ],
+  "payoff": "Congratulations, you've made the first sound recorder. Its first words were Mary had a little lamb.",
+  "facts": [
+   "Edison's team built it in 1877.",
+   "The needle pressed the vibrations into the foil; running it again played them back."
+  ],
+  "sources": [
+   "https://www.loc.gov/collections/edison-company-motion-pictures-and-sound-recordings/articles-and-essays/history-of-edison-sound-recordings/history-of-the-cylinder-phonograph/"
+  ]
+ },
+ {
+  "id": "door-lock",
+  "title": "Door lock",
+  "hook": "Take a metal cylinder that wants to turn, and don't let it.",
+  "steps": [
+   "a cylinder",
+   "a housing around it",
+   "five holes",
+   "pins cut in two",
+   "springs that push them down",
+   "a key with the right bumps"
+  ],
+  "payoff": "Congratulations, you've made a door lock. Egyptians had a wooden version 4,000 years ago.",
+  "facts": [
+   "The key lifts every pin so its cut lines up with the edge of the cylinder.",
+   "Wooden pin locks are known from Egypt around 2000 BC. Linus Yale Jr patented a pin-tumbler lock in 1844."
+  ],
+  "sources": [
+   "https://explainthatstuff.com/yalelock.html",
+   "https://en.wikipedia.org/wiki/Pin_tumbler_lock"
+  ],
+  "yt_title": "What your key ACTUALLY does 🔑 #shorts",
+  "final": 7,
+  "script": [
+   {"line": "Take a metal cylinder that wants to turn. Now don't let it.", "highlight": "don't", "add": "CYLINDER"},
+   {"line": "Put a solid case around it.", "highlight": "case", "add": "+ CASE"},
+   {"line": "Drill five holes down through both.", "highlight": "five", "add": "+ 5 HOLES"},
+   {"line": "Drop in five pins, each one cut in two at a different height.", "highlight": "pins", "add": "+ 5 CUT PINS"},
+   {"line": "Add springs to push them down. Now it's jammed.", "highlight": "jammed", "add": "+ 5 SPRINGS"},
+   {"line": "But the right key lifts every pin, until all the cuts line up.", "highlight": "line", "add": "+ THE RIGHT KEY"},
+   {"line": "And it turns.", "highlight": "turns"},
+   {"line": "Congratulations! You've made a door lock.", "highlight": "lock", "add": "DOOR LOCK"},
+   {"line": "The Egyptians had one of these four thousand years ago. Made of wood.", "highlight": "wood"}
+  ]
+ },
+ {
+  "id": "ballpoint-pen",
+  "title": "Ballpoint pen",
+  "hook": "Take a metal ball smaller than a grain of rice.",
+  "steps": [
+   "a tiny ball",
+   "a socket that lets it roll but not fall out",
+   "a tube",
+   "thick fast-drying ink",
+   "a plastic body"
+  ],
+  "payoff": "Congratulations, you've made a ballpoint pen. Its inventor got the idea from newspaper ink.",
+  "facts": [
+   "Common balls are 0.5 mm or 0.7 mm wide.",
+   "The ball also seals the ink from the air.",
+   "Laszlo Biro was a journalist; he and his brother patented it in 1943."
+  ],
+  "sources": [
+   "https://home.howstuffworks.com/pen.htm/printable"
+  ],
+  "yt_title": "There's a tiny ball in your pen 🖊️ #shorts",
+  "final": 5,
+  "script": [
+   {"line": "Take a metal ball, less than one millimetre wide.", "highlight": "ball", "add": "TINY BALL"},
+   {"line": "Trap it in a socket, so it can roll, but it can't fall out.", "highlight": "roll", "add": "+ SOCKET"},
+   {"line": "Put a tube on top.", "highlight": "tube", "add": "+ TUBE"},
+   {"line": "Fill it with ink so thick, it won't leak.", "highlight": "thick", "add": "+ THICK INK"},
+   {"line": "Add a plastic body, so you have something to chew.", "highlight": "chew", "add": "+ BODY"},
+   {"line": "Congratulations! You've made a ballpoint pen.", "highlight": "ballpoint", "add": "BALLPOINT PEN"},
+   {"line": "The ball rolls ink onto the paper. And the man behind it was a journalist, who noticed that newspaper ink dries fast.", "highlight": "journalist"}
+  ]
+ },
+ {
+  "id": "pencil",
+  "title": "Pencil",
+  "hook": "Take a plank of cedar and cut eight grooves in it.",
+  "steps": [
+   "a grooved plank",
+   "rods of graphite and clay",
+   "a second plank, glued on top",
+   "a cutter",
+   "paint"
+  ],
+  "payoff": "Congratulations, you've made eight pencils. There was never any lead in them.",
+  "facts": [
+   "Pencils are made as a sandwich and cut into eight.",
+   "The 'lead' is graphite and clay."
+  ],
+  "sources": [
+   "https://science.howstuffworks.com/innovation/science-questions/question465.htm"
+  ],
+  "yt_title": "There's NO lead in your pencil ✏️ #shorts",
+  "final": 5,
+  "script": [
+   {"line": "Take a plank of cedar, and cut eight grooves in it.", "highlight": "grooves", "add": "GROOVED PLANK"},
+   {"line": "Lay a black rod in every groove. It's graphite and clay.", "highlight": "graphite", "add": "+ 8 RODS"},
+   {"line": "Glue a second plank on top. It's a pencil sandwich.", "highlight": "sandwich", "add": "+ SECOND PLANK"},
+   {"line": "Now slice the whole thing into eight.", "highlight": "slice", "add": "+ BLADES"},
+   {"line": "Shape them, and paint them.", "highlight": "paint", "add": "+ PAINT"},
+   {"line": "Congratulations! You've made eight pencils.", "highlight": "eight", "add": "8 PENCILS"},
+   {"line": "And no, there isn't any lead in them. It's graphite.", "highlight": "lead"}
+  ]
+ },
+ {
+  "id": "battery",
+  "title": "Battery",
+  "hook": "Take a copper coin, a zinc coin and a cloth soaked in salt water.",
+  "steps": [
+   "a zinc disc",
+   "a salty cloth",
+   "a copper disc",
+   "twenty more of the same",
+   "a wire"
+  ],
+  "payoff": "Congratulations, you've made the first battery. It started with an argument about a dead frog.",
+  "facts": [
+   "Volta's pile (1800) stacked zinc, copper and cloth soaked in brine.",
+   "Galvani thought frogs held 'animal electricity'; Volta said it was the two metals."
+  ],
+  "sources": [
+   "https://nationalmaglab.org/magnet-academy/history-of-electricity-magnetism/museum/voltaic-pile-1800/"
+  ],
+  "yt_title": "The first battery was a salty sandwich 🔋 #shorts",
+  "final": 5,
+  "script": [
+   {"line": "Take a disc of zinc.", "highlight": "zinc", "add": "ZINC DISC"},
+   {"line": "Put a cloth on it, soaked in salt water.", "highlight": "salt", "add": "+ SALTY CLOTH"},
+   {"line": "Then a disc of copper. That's one salty metal sandwich.", "highlight": "sandwich", "add": "+ COPPER DISC"},
+   {"line": "Now stack more sandwiches. Every layer adds more power.", "highlight": "more", "add": "+ MORE LAYERS"},
+   {"line": "Join the top and the bottom with a wire.", "highlight": "wire", "add": "+ WIRE"},
+   {"line": "Congratulations! You've made a battery.", "highlight": "battery", "add": "BATTERY"},
+   {"line": "Volta built the first one in 1800, to win an argument about a dead frog.", "highlight": "frog"}
+  ]
+ },
+ {
+  "id": "fridge",
+  "title": "Fridge",
+  "hook": "Take a box. We're not going to make it cold, we're going to steal its heat.",
+  "steps": [
+   "a box",
+   "a loop of pipe",
+   "a gas inside",
+   "a pump that squeezes it hot",
+   "coils on the back",
+   "a tiny gap where it expands and goes cold"
+  ],
+  "payoff": "Congratulations, you've made a fridge. That's why the back of it is warm.",
+  "facts": [
+   "The compressor squeezes the gas, the condenser dumps its heat, the narrow tube drops the pressure and the evaporator soaks up heat from inside."
+  ],
+  "sources": [
+   "https://www.ifixit.com/Wiki/How_a_Refrigerator_Works"
+  ]
+ },
+ {
+  "id": "toilet",
+  "title": "Toilet",
+  "hook": "Take a pipe, and bend it into an S.",
+  "steps": [
+   "a pipe with a bend",
+   "a little water that stays in the bend",
+   "a bowl",
+   "a tank up high",
+   "a lever"
+  ],
+  "payoff": "Congratulations, you've made a toilet. A watchmaker patented that bend in 1775.",
+  "facts": [
+   "Water sitting in the bend blocks sewer gas.",
+   "Alexander Cumming, a watchmaker, got the first flushing toilet patent in 1775."
+  ],
+  "sources": [
+   "https://www.historyhit.com/alexander-cummings-the-scottish-pioneer-of-the-flush-toilet/"
+  ]
+ },
+ {
+  "id": "microwave",
+  "title": "Microwave oven",
+  "hook": "Take a radar from World War Two, and put a sandwich in front of it.",
+  "steps": [
+   "a magnetron",
+   "a metal box",
+   "a door with a mesh",
+   "a turntable"
+  ],
+  "payoff": "Congratulations, you've made a microwave. The 1955 home version cost 1,295 dollars.",
+  "facts": [
+   "Raytheon's Percy Spencer filed patents in 1946. The melted snack story comes from a 1958 magazine and is not fully supported."
+  ],
+  "sources": [
+   "https://spectrum.ieee.org/a-brief-history-of-the-microwave-oven"
+  ]
+ },
+ {
+  "id": "window-glass",
+  "title": "Window glass",
+  "hook": "Take a bucket of sand, and pour it onto liquid metal.",
+  "steps": [
+   "sand, soda ash and limestone",
+   "a 1,500 degree furnace",
+   "a bath of molten tin to float on",
+   "slow cooling",
+   "a diamond cutter"
+  ],
+  "payoff": "Congratulations, you've made a window. It's flat because it floated.",
+  "facts": [
+   "The melt reaches about 1,500 C and floats on molten tin from about 1,100 C to 600 C."
+  ],
+  "sources": [
+   "https://www.pilkington.com/en/global/about/education/the-float-process/the-float-process-step-by-step",
+   "https://www.guardianglass.com/us/en/why-glass/understand-glass/how-glass-is-made"
+  ]
+ },
+ {
+  "id": "instant-noodles",
+  "title": "Instant noodles",
+  "hook": "Take fresh noodles, and ruin them on purpose.",
+  "steps": [
+   "flour, water and salt",
+   "a cutter that makes waves",
+   "steam",
+   "hot oil for two minutes",
+   "a packet"
+  ],
+  "payoff": "Congratulations, you've made instant noodles. They first went on sale in Japan in 1958.",
+  "facts": [
+   "Frying for 1-2 minutes at 140-160 C takes moisture down to 2-5%.",
+   "Nissin's Chikin Ramen launched on 25 August 1958."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Instant_noodles"
+  ]
+ },
+ {
+  "id": "bubble-wrap",
+  "title": "Bubble wrap",
+  "hook": "Take two shower curtains, and fail to make wallpaper.",
+  "steps": [
+   "two plastic sheets",
+   "heat",
+   "trapped air",
+   "an IBM computer to wrap"
+  ],
+  "payoff": "Congratulations, you've made bubble wrap. It was meant to go on your wall.",
+  "facts": [
+   "Alfred Fielding and Marc Chavannes made it in 1957 as textured wallpaper.",
+   "It took off in 1961, protecting IBM's 1401 computer."
+  ],
+  "sources": [
+   "https://www.smithsonianmag.com/innovation/accidental-invention-bubble-wrap-180971325/"
+  ]
+ }
+]

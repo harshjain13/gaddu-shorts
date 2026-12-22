@@ -15,7 +15,7 @@ on:
         type: boolean
         default: true
       format:
-        description: "Video type (blank = reddit): reddit or story"
+        description: "Video type (blank = whose turn it is): reddit, history, made or story"
         type: string
         default: ""
       tone:
@@ -31,7 +31,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: post-short
+  # tests get their own group, so they never hold up or cancel a real post
+  group: ${{ github.event_name == 'workflow_dispatch' && !inputs.upload && format('test-{0}', github.run_id) || 'post-short' }}
   cancel-in-progress: false
 
 jobs:
@@ -54,7 +55,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 110
+    timeout-minutes: 250  # room for the next bucket to try when one fails late
     env:
       HAS_IG: ${{ secrets.IG_ACCESS_TOKEN != '' && secrets.IG_USER_ID != '' }}  # Instagram back on (Harsh, 2026-12-22); goes live once IG_USER_ID is set
     steps:
@@ -92,16 +93,11 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           FORMAT_IN: ${{ inputs.format }}
         run: |
-          # Reddit stories only (Harsh, 2026-12-22). "story" still works as a manual choice.
-          FMT="${FORMAT_IN:-reddit}"
-          MOD=shorts.blocky_main
-          [ "$FMT" = "reddit" ] && MOD=shorts.reddit_main
-          echo "Video type: $FMT"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.upload }}" = "false" ]; then
-            python -m $MOD --no-upload
-          else
-            python -m $MOD
-          fi
+          # Reddit stories, weird history and how-it's-made take turns (Harsh, 2026-12-22); see shorts/run.py.
+          ARGS=()
+          [ -n "$FORMAT_IN" ] && ARGS+=(--format "$FORMAT_IN")
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.upload }}" = "false" ] && ARGS+=(--no-upload)
+          python -m shorts.run "${ARGS[@]}"
 
       - name: Cross-post to Instagram
         if: env.HAS_IG == 'true' && (github.event_name != 'workflow_dispatch' || inputs.upload)

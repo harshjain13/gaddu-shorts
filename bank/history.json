@@ -1,0 +1,519 @@
+[
+ {
+  "id": "haydn-head",
+  "title": "Haydn's two skulls",
+  "hook": "In Vienna, two men bribed a gravedigger to steal a famous composer's head.",
+  "facts": [
+   "Joseph Haydn's head was taken in June 1809 by a gravedigger bribed by Joseph Carl Rosenbaum and Johann Nepomuk Peter, who wanted to study it for phrenology.",
+   "In 1820 Prince Esterházy had the body dug up to move it and found no head.",
+   "Rosenbaum hid the skull in a straw mattress, and his wife lay on top of it so searchers would not look.",
+   "He handed over a different skull instead.",
+   "The real skull rejoined the body in 1954, 145 years later. The substitute was never removed, so the tomb holds two skulls."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Haydn%27s_skull",
+   "https://www.mentalfloss.com/article/66717/why-does-haydns-tomb-contain-two-skulls"
+  ],
+  "yt_title": "They stole a composer's head 💀 #shorts",
+  "set": "old_town",
+  "extras": 26,
+  "characters": [
+   {"id": "man", "shirt": "#5a2f3a", "pants": "#2b2b2b", "hair": "#3a2a1a", "hat": "tophat", "facing": "away"},
+   {"id": "friend", "shirt": "#2f4a5a", "pants": "#2b2b2b", "hair": "#3a2a1a", "hat": "tophat", "facing": "away"}
+  ],
+  "script": [
+   {"line": "In Vienna, in 1809, two men stole a famous composer's head.", "highlight": "head", "camera": "prop", "show": "skull", "sfx": "sting"},
+   {"line": "His name was Joseph Haydn, and he had just been buried.", "highlight": "buried", "camera": "establishing", "crowd": "walk"},
+   {"line": "They bribed the gravedigger, because they wanted to study the skull of a genius.", "highlight": "genius", "camera": "face", "actions": [{"char": "man", "action": "talk"}, {"char": "friend", "action": "idle"}]},
+   {"line": "Eleven years later, a prince had the body dug up to move it.", "highlight": "prince", "camera": "behind", "actions": [{"char": "man", "action": "look_around"}]},
+   {"line": "They opened the coffin. No head.", "highlight": "No", "camera": "prop", "show": "coffin", "sfx": "boom", "shake": true},
+   {"line": "So the prince's men came to search the house.", "highlight": "search", "camera": "closeup", "actions": [{"char": "man", "action": "shocked"}], "sfx": "knock"},
+   {"line": "The thief hid the skull inside a mattress. Then his wife lay down on top of it.", "highlight": "mattress", "camera": "prop", "show": "bed"},
+   {"line": "Nobody dared to ask her to move.", "highlight": "Nobody", "camera": "crowd", "crowd": "murmur"},
+   {"line": "In the end, he just handed over somebody else's skull.", "highlight": "somebody", "camera": "prop", "show": "skull", "sfx": "whoosh"},
+   {"line": "The real one only got back to Haydn in 1954.", "highlight": "1954", "camera": "prop", "show": "text:145 YEARS|LATER", "sfx": "boom"},
+   {"line": "But nobody took the wrong one out. So today, Haydn's tomb has two skulls.", "highlight": "two", "camera": "prop", "show": "two_skulls", "sfx": "sting"}
+  ]
+ },
+ {
+  "id": "chess-robot",
+  "title": "The fake chess robot",
+  "hook": "In 1770, a man in Vienna built a robot that could beat you at chess. It was a lie.",
+  "facts": [
+   "Wolfgang von Kempelen first showed the Mechanical Turk at Schönbrunn Palace, Vienna, in 1770, to impress Empress Maria Theresa.",
+   "A chess master hid inside the cabinet on a sliding seat, moving out of view as each door was opened.",
+   "He followed the game by candlelight, using magnets under the board.",
+   "It played Napoleon and Benjamin Franklin.",
+   "It was shown for about 84 years and burned in a Philadelphia museum fire in 1854."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Mechanical_Turk",
+   "https://www.history.com/news/how-a-phony-18th-century-chess-robot-fooled-the-world"
+  ],
+  "yt_title": "The robot that beat Napoleon was a LIE ♟️ #shorts",
+  "set": "palace",
+  "extras": 40,
+  "characters": [
+   {"id": "man", "shirt": "#2f4a7a", "pants": "#2b2b2b", "hair": "#e9e4d6", "hat": "none", "facing": "away"},
+   {"id": "guest", "shirt": "#7a1f2b", "pants": "#2b2b2b", "hair": "#e9e4d6", "hat": "none", "facing": "away"}
+  ],
+  "script": [
+   {"line": "In 1770, a man in Vienna built a robot that could beat you at chess.", "highlight": "robot", "camera": "prop", "show": "robot", "sfx": "sting"},
+   {"line": "He showed it to the Empress, in her palace.", "highlight": "Empress", "camera": "establishing", "crowd": "murmur"},
+   {"line": "First he opened the doors, to prove that nobody was inside.", "highlight": "nobody", "camera": "prop", "show": "robot", "sfx": "creak"},
+   {"line": "Then it played. And it won.", "highlight": "won", "camera": "behind", "show": "robot", "actions": [{"char": "guest", "action": "shocked"}], "sfx": "boom", "focus": "guest"},
+   {"line": "The whole room went crazy.", "highlight": "crazy", "camera": "crowd", "crowd": "panic"},
+   {"line": "For more than eighty years, it toured the world.", "highlight": "eighty", "camera": "landmark", "crowd": "walk"},
+   {"line": "It played Benjamin Franklin. It played Napoleon.", "highlight": "Napoleon", "camera": "face", "actions": [{"char": "man", "action": "talk"}]},
+   {"line": "People wrote whole books trying to work out how it did it.", "highlight": "how", "camera": "closeup", "actions": [{"char": "guest", "action": "look_around"}], "focus": "guest"},
+   {"line": "Here's how. There was a guy in the box.", "highlight": "guy", "camera": "prop", "show": "robot_open", "sfx": "sting", "shake": true},
+   {"line": "A chess master, on a sliding seat, moving aside every time a door opened.", "highlight": "sliding", "camera": "prop", "show": "robot_open"},
+   {"line": "He played by candlelight, with magnets under the board.", "highlight": "candlelight", "camera": "prop", "show": "robot_open"},
+   {"line": "So the first famous chess computer was just a very squashed man.", "highlight": "squashed", "camera": "face", "actions": [{"char": "man", "action": "shocked"}], "sfx": "whoosh"}
+  ]
+ },
+ {
+  "id": "wash-your-hands",
+  "title": "The doctor nobody believed",
+  "hook": "A doctor in Vienna told other doctors to wash their hands. They hated him for it.",
+  "facts": [
+   "At Vienna's general hospital in 1840-46, the ward run by doctors and students lost 98.4 mothers per 1,000 births; the midwives' ward lost 36.2.",
+   "In May 1847 Ignaz Semmelweis made students wash in chloride of lime.",
+   "In 1848 the doctors' ward fell to 12.7 per 1,000.",
+   "He was put in an asylum in the summer of 1865 and died about two weeks later. The cause is still debated."
+  ],
+  "sources": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC3807776",
+   "https://pbs.org/newshour/health/ignaz-semmelweis-doctor-prescribed-hand-washing"
+  ],
+  "yt_title": "He told doctors to wash their hands 🧼 #shorts",
+  "set": "ward",
+  "extras": 0,
+  "characters": [
+   {"id": "doctor", "shirt": "#f2f2ee", "pants": "#2b2b2b", "hair": "#6b4a2a", "hat": "none", "facing": "away"},
+   {"id": "other", "shirt": "#2b2f38", "pants": "#2b2b2b", "hair": "#8a8a8a", "hat": "none", "facing": "away"}
+  ],
+  "script": [
+   {"line": "This doctor worked out how to save thousands of lives. Other doctors hated him for it.", "highlight": "hated", "camera": "face", "actions": [{"char": "doctor", "action": "idle"}], "sfx": "sting"},
+   {"line": "Vienna, the 1840s. One hospital, two wards for giving birth.", "highlight": "two", "camera": "establishing"},
+   {"line": "In the ward run by doctors, almost three times as many mothers died.", "highlight": "three", "camera": "prop", "show": "bars", "sfx": "boom"},
+   {"line": "Nobody knew why.", "highlight": "why", "camera": "behind", "actions": [{"char": "doctor", "action": "look_around"}]},
+   {"line": "Then Ignaz Semmelweis noticed something. The doctors came straight from cutting up dead bodies.", "highlight": "straight", "camera": "closeup", "actions": [{"char": "doctor", "action": "shocked"}], "sfx": "heartbeat"},
+   {"line": "So in 1847, he gave them one rule. Wash your hands.", "highlight": "Wash", "camera": "prop", "show": "basin"},
+   {"line": "Within a year, deaths in that ward fell by almost ninety percent.", "highlight": "ninety", "camera": "prop", "show": "after", "sfx": "whoosh"},
+   {"line": "You'd think he became a hero.", "highlight": "hero", "camera": "landmark"},
+   {"line": "But many doctors were offended. A gentleman's hands couldn't be dirty.", "highlight": "offended", "camera": "face", "actions": [{"char": "other", "action": "shocked"}], "focus": "other"},
+   {"line": "In 1865 he was locked in an asylum. He died there two weeks later.", "highlight": "asylum", "camera": "pov", "sfx": "rumble"},
+   {"line": "Today, every hospital on Earth does exactly what he said.", "highlight": "every", "camera": "prop", "show": "basin"}
+  ]
+ },
+ {
+  "id": "forgotten-cell",
+  "title": "Forgotten in a cell for 18 days",
+  "hook": "In 1979, Austrian police locked up a teenager, then forgot he existed.",
+  "facts": [
+   "Andreas Mihavecz, 18, from Bregenz, was put in a basement cell on 1 April 1979 after being a passenger in a car crash.",
+   "Each of three policemen thought another had let him out, and they ignored his mother's worry.",
+   "He licked condensation off the walls and lost 24 kg.",
+   "An officer noticed a smell and opened the cell 18 days later.",
+   "The officers were fined 4,000 schillings each; he was awarded 250,000 schillings."
+  ],
+  "avoid": "This was in western Austria, not Vienna.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Andreas_Mihavecz",
+   "https://guinnessworldrecords.com/world-records/67607-longest-survival-without-food-and-water"
+  ],
+  "yt_title": "The police FORGOT he was in there 😳 #shorts",
+  "set": "corridor",
+  "extras": 0,
+  "characters": [
+   {"id": "boy", "shirt": "#c8743a", "pants": "#3a4a6b", "hair": "#3a2a1a", "hat": "none", "facing": "camera"},
+   {"id": "officer", "shirt": "#3c5a48", "pants": "#2b2f38", "hair": "#3a2a1a", "hat": "cap", "facing": "away"}
+  ],
+  "script": [
+   {"line": "In 1979, police in Austria locked up a teenager. Then they forgot he existed.", "highlight": "forgot", "camera": "prop", "show": "cell", "sfx": "sting"},
+   {"line": "Andreas was eighteen. He'd been a passenger in a car crash.", "highlight": "eighteen", "camera": "face", "actions": [{"char": "boy", "action": "look_around"}], "focus": "boy"},
+   {"line": "They put him in a cell, down in the basement.", "highlight": "basement", "camera": "establishing", "sfx": "creak"},
+   {"line": "There were three officers. Each one thought another had let him out.", "highlight": "three", "camera": "behind", "actions": [{"char": "officer", "action": "walk_forward"}], "focus": "officer"},
+   {"line": "So everybody went home.", "highlight": "everybody", "camera": "landmark", "sfx": "boom"},
+   {"line": "He screamed. Nobody could hear him down there.", "highlight": "Nobody", "camera": "prop", "show": "cell", "sfx": "heartbeat"},
+   {"line": "His mother kept asking where he was. They ignored her.", "highlight": "ignored", "camera": "closeup", "actions": [{"char": "officer", "action": "idle"}], "focus": "officer"},
+   {"line": "He had no food. He licked the water that ran down the walls.", "highlight": "water", "camera": "prop", "show": "cell"},
+   {"line": "Eighteen days.", "highlight": "Eighteen", "camera": "prop", "show": "text:18 DAYS", "sfx": "boom", "shake": true},
+   {"line": "He was only found because an officer noticed a strange smell.", "highlight": "smell", "camera": "behind", "actions": [{"char": "officer", "action": "look_around"}], "focus": "officer"},
+   {"line": "He had lost twenty four kilos. And he survived.", "highlight": "survived", "camera": "face", "actions": [{"char": "boy", "action": "idle"}], "focus": "boy"},
+   {"line": "The three officers? They each got a fine.", "highlight": "fine", "camera": "wide", "actions": [{"char": "officer", "action": "shocked"}], "sfx": "sting", "focus": "officer"}
+  ]
+ },
+ {
+  "id": "secret-garden",
+  "title": "The secret kingdom in the forest",
+  "hook": "For 18 years, an Indian road inspector hid a secret kingdom in a forest.",
+  "facts": [
+   "Nek Chand was a roads inspector for the Public Works Department in Chandigarh.",
+   "In his spare time he built sculptures and courtyards from demolition waste, on protected land where nothing could be built.",
+   "Authorities found it in 1975: about 13 acres with hundreds of sculptures.",
+   "It was nearly demolished, but the public was on his side.",
+   "He was given a salary, a title and 50 labourers. The Rock Garden opened to the public."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Nek_Chand",
+   "https://www.slate.com/blogs/atlas_obscura/2014/02/03/nek_chand_s_rock_garden_in_chandigarh_was_built_illegally_and_in_secret.html"
+  ],
+  "yt_title": "He hid a kingdom for 18 years 🤫 #shorts",
+  "set": "woods",
+  "extras": 0,
+  "characters": [
+   {"id": "man", "shirt": "#d8cdb4", "pants": "#5a4632", "hair": "#1b1b1b", "hat": "none", "facing": "away"}
+  ],
+  "script": [
+   {"line": "For eighteen years, this man hid a secret kingdom in a forest.", "highlight": "secret", "camera": "behind", "actions": [{"char": "man", "action": "walk_forward"}], "sfx": "sting"},
+   {"line": "Nek Chand was a road inspector in Chandigarh, India.", "highlight": "inspector", "camera": "face", "actions": [{"char": "man", "action": "idle"}]},
+   {"line": "The city around him was being built from scratch, so there was rubble everywhere.", "highlight": "rubble", "camera": "prop", "show": "rubble"},
+   {"line": "In his spare time, he collected it, and took it into the forest.", "highlight": "forest", "camera": "behind", "actions": [{"char": "man", "action": "walk_forward"}]},
+   {"line": "It was protected land. Nobody was allowed to build there.", "highlight": "Nobody", "camera": "establishing", "sfx": "rumble"},
+   {"line": "He did it anyway. Broken plates became people.", "highlight": "people", "camera": "prop", "show": "statues", "sfx": "whoosh"},
+   {"line": "One statue, then ten, then hundreds. He told almost no one.", "highlight": "hundreds", "camera": "prop", "show": "statues"},
+   {"line": "In 1975, the government found it. Thirteen acres of it.", "highlight": "Thirteen", "camera": "closeup", "actions": [{"char": "man", "action": "shocked"}], "sfx": "boom"},
+   {"line": "They nearly knocked it all down.", "highlight": "nearly", "camera": "prop", "show": "bulldozer", "sfx": "rumble", "shake": true},
+   {"line": "But people loved it. So instead, they gave him a salary, and fifty workers.", "highlight": "fifty", "camera": "face", "actions": [{"char": "man", "action": "idle"}]},
+   {"line": "It's called the Rock Garden, and you can still visit it today.", "highlight": "visit", "camera": "prop", "show": "statues"}
+  ]
+ },
+ {
+  "id": "fake-country",
+  "title": "The man who sold a fake country",
+  "hook": "In 1822, a man sold land in a country that did not exist. Two hundred people moved there.",
+  "facts": [
+   "Gregor MacGregor, a Scottish soldier, called himself the prince of Poyais, a made-up state in Central America.",
+   "He sold land at four shillings an acre, printed its banknotes and pictures of its capital.",
+   "About 200 settlers reached the coast and found no such country. More than two thirds died, mostly of disease.",
+   "He then ran the scheme again in France.",
+   "He was never convicted and died in Caracas in 1845."
+  ],
+  "avoid": "Do not play the settlers' deaths for laughs.",
+  "sources": [
+   "https://www.historytoday.com/miscellanies/gregor-macgregor-prince-poyais",
+   "https://www.history.com/articles/the-con-man-who-invented-his-own-country"
+  ],
+  "yt_title": "He sold a country that didn't exist 🗺️ #shorts",
+  "set": "coast",
+  "extras": 0,
+  "characters": [
+   {"id": "man", "shirt": "#7a1f2b", "pants": "#e9e4d6", "hair": "#8a5a2a", "hat": "crown", "facing": "away"}
+  ],
+  "script": [
+   {"line": "In 1822, a man sold land in a country that didn't exist.", "highlight": "didn't", "camera": "prop", "show": "map", "sfx": "sting"},
+   {"line": "Gregor MacGregor was a Scottish soldier who called himself a prince.", "highlight": "prince", "camera": "face", "actions": [{"char": "man", "action": "talk"}]},
+   {"line": "The prince of Poyais, in Central America. He made it up.", "highlight": "up", "camera": "prop", "show": "map"},
+   {"line": "He printed its money.", "highlight": "money", "camera": "prop", "show": "banknote", "sfx": "whoosh"},
+   {"line": "He showed people pictures of its beautiful capital city.", "highlight": "beautiful", "camera": "closeup", "actions": [{"char": "man", "action": "talk"}]},
+   {"line": "And he sold the land, for four shillings an acre.", "highlight": "four", "camera": "prop", "show": "banknote"},
+   {"line": "More than two hundred people packed up their lives, and sailed there.", "highlight": "hundred", "camera": "prop", "show": "ship"},
+   {"line": "They found no city. No country. Just jungle.", "highlight": "jungle", "camera": "prop", "show": "empty_country", "sfx": "boom", "shake": true},
+   {"line": "Their ships were lost in a storm, and then the fever came. Most of them never got home.", "highlight": "Most", "camera": "landmark", "sfx": "rumble"},
+   {"line": "So was he punished? He moved to Paris, and tried it all over again.", "highlight": "again", "camera": "face", "actions": [{"char": "man", "action": "idle"}], "sfx": "sting"},
+   {"line": "He was arrested, but the case was dropped. He died a free man.", "highlight": "free", "camera": "behind", "actions": [{"char": "man", "action": "walk_forward"}]}
+  ]
+ },
+ {
+  "id": "agent-garbo",
+  "title": "The spy with 27 imaginary friends",
+  "hook": "One man invented 27 fake spies, and got a medal from both sides of the war.",
+  "facts": [
+   "Juan Pujol García, code name Garbo, told the Germans he was spying in Britain while he was really in Lisbon.",
+   "He invented 27 sub-agents, each with a life story.",
+   "On 9 June 1944 he told Germany the Normandy landings were a trick and the real attack was coming at Calais. Germany kept large forces there.",
+   "Germany awarded him the Iron Cross in July 1944; Britain gave him an MBE that December."
+  ],
+  "sources": [
+   "https://www.mi5.gov.uk/agent-garbo",
+   "https://www.nationalww2museum.org/war/articles/d-day-spies"
+  ]
+ },
+ {
+  "id": "worst-marathon",
+  "title": "The worst race ever run",
+  "hook": "The first man to finish the 1904 Olympic marathon did 11 miles of it by car.",
+  "facts": [
+   "Fred Lorz got cramps at mile nine, rode about 11 miles in a car, then ran over the finish line. He was disqualified and said it was a joke.",
+   "The winner, Thomas Hicks, was given strychnine with egg whites by his handlers.",
+   "Félix Carvajal ran in street clothes, ate rotten apples and took a nap.",
+   "Len Tau was chased a mile off course by a wild dog.",
+   "There was one official water station, at 12 miles."
+  ],
+  "sources": [
+   "https://www.smithsonianmag.com/history/the-1904-olympic-marathon-may-have-been-the-strangest-ever-14910747/",
+   "https://www.olympics.com/ioc/news/the-strange-case-of-the-st-louis-1904-marathon"
+  ],
+  "yt_title": "The worst race in Olympic history 🏃 #shorts",
+  "set": "outback",
+  "extras": 24,
+  "characters": [
+   {"id": "runner", "shirt": "#f2f2ee", "pants": "#2b3a5a", "hair": "#3a2a1a", "hat": "none", "facing": "away"},
+   {"id": "cuban", "shirt": "#d8cdb4", "pants": "#5a4632", "hair": "#1b1b1b", "hat": "none", "facing": "away"}
+  ],
+  "script": [
+   {"line": "The first man to finish the 1904 Olympic marathon did eleven miles of it by car.", "highlight": "car", "camera": "prop", "show": "car", "sfx": "sting"},
+   {"line": "It was run in Saint Louis, on roads covered in thick dust.", "highlight": "dust", "camera": "establishing", "crowd": "walk"},
+   {"line": "There was one official water stop. One.", "highlight": "One", "camera": "prop", "show": "text:1 WATER|STOP", "sfx": "boom"},
+   {"line": "Fred Lorz got cramps, so he hitched a ride. Then he jogged over the finish line.", "highlight": "ride", "camera": "face", "actions": [{"char": "runner", "action": "idle"}]},
+   {"line": "He nearly got the gold medal, before somebody told on him.", "highlight": "gold", "camera": "crowd", "crowd": "turn"},
+   {"line": "A Cuban mailman ran in his normal clothes.", "highlight": "mailman", "camera": "face", "actions": [{"char": "cuban", "action": "look_around"}], "focus": "cuban"},
+   {"line": "He ate some rotten apples on the way, felt sick, and took a nap.", "highlight": "nap", "camera": "prop", "show": "apples"},
+   {"line": "Another runner was chased a mile off the course by a wild dog.", "highlight": "dog", "camera": "prop", "show": "dog", "sfx": "whoosh", "shake": true},
+   {"line": "And the real winner? His own team fed him strychnine.", "highlight": "strychnine", "camera": "prop", "show": "poison", "sfx": "sting"},
+   {"line": "That's rat poison.", "highlight": "rat", "camera": "prop", "show": "poison", "sfx": "boom"},
+   {"line": "He could barely stand at the end. And he still won gold.", "highlight": "won", "camera": "behind", "actions": [{"char": "runner", "action": "walk_forward"}], "crowd": "panic"}
+  ]
+ },
+ {
+  "id": "emu-war",
+  "title": "The army that lost to birds",
+  "hook": "In 1932, Australia sent soldiers with machine guns to fight birds. The birds won.",
+  "facts": [
+   "Major Meredith and two soldiers went to Western Australia in November 1932 with two Lewis guns and 10,000 rounds.",
+   "A gun was mounted on a truck, but it could not catch the emus and the ride was too rough to shoot.",
+   "One gun jammed after 12 birds.",
+   "Meredith said emus could face machine guns with the invulnerability of tanks.",
+   "The army claimed 986 kills from 9,860 rounds, a figure historians doubt. The emus kept eating the crops."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Emu_War",
+   "https://www.nationalgeographic.com/history/article/australian-emu-war-history"
+  ],
+  "yt_title": "The army that lost to BIRDS 🐦 #shorts",
+  "set": "outback",
+  "extras": 0,
+  "characters": [
+   {"id": "major", "shirt": "#a08a55", "pants": "#8a7648", "hair": "#3a2a1a", "hat": "cap", "facing": "away"},
+   {"id": "farmer", "shirt": "#5a7a9a", "pants": "#5a4632", "hair": "#3a2a1a", "hat": "none", "facing": "away"}
+  ],
+  "script": [
+   {"line": "In 1932, Australia sent soldiers to fight birds. The birds won.", "highlight": "birds", "camera": "prop", "show": "emu", "sfx": "sting"},
+   {"line": "Thousands of emus were eating the farmers' wheat.", "highlight": "emus", "camera": "prop", "show": "emus"},
+   {"line": "So the army sent a major, two soldiers, and two machine guns.", "highlight": "machine", "camera": "prop", "show": "soldiers", "sfx": "boom"},
+   {"line": "How hard could it be?", "highlight": "hard", "camera": "face", "actions": [{"char": "major", "action": "idle"}], "focus": "major"},
+   {"line": "The emus split up and ran in every direction.", "highlight": "every", "camera": "prop", "show": "emus", "sfx": "whoosh", "shake": true},
+   {"line": "One of the guns jammed after twelve birds.", "highlight": "jammed", "camera": "prop", "show": "soldiers"},
+   {"line": "So they put a gun on a truck. The truck couldn't catch them.", "highlight": "truck", "camera": "prop", "show": "truck", "sfx": "rumble"},
+   {"line": "And it bounced so much that the gunner couldn't shoot.", "highlight": "bounced", "camera": "prop", "show": "truck", "shake": true},
+   {"line": "The major said emus could face machine guns like tanks.", "highlight": "tanks", "camera": "closeup", "actions": [{"char": "major", "action": "talk"}], "focus": "major"},
+   {"line": "After about a month, the army gave up and went home.", "highlight": "gave", "camera": "behind", "actions": [{"char": "major", "action": "walk_forward"}], "focus": "major"},
+   {"line": "The emus stayed. And they kept eating the wheat.", "highlight": "stayed", "camera": "prop", "show": "emus", "sfx": "sting"}
+  ]
+ },
+ {
+  "id": "emperor-norton",
+  "title": "The Emperor of the United States",
+  "hook": "In 1859, a broke man declared himself Emperor of the United States. San Francisco played along.",
+  "facts": [
+   "Joshua Norton lost his fortune trying to corner the rice market and went bankrupt in 1856.",
+   "On 17 September 1859 he handed a newspaper a letter declaring himself Emperor. They printed it.",
+   "He issued his own banknotes and some restaurants took them.",
+   "He was arrested in 1867; the public was furious, the police chief let him go, and officers saluted him from then on.",
+   "When he died, about 10,000 people reportedly came to see him.",
+   "He reigned from 1859 until he died in 1880."
+  ],
+  "avoid": "The two dogs were not his. The two-mile funeral procession is a legend.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Emperor_Norton",
+   "https://kqed.org/news/11652705/americas-emperor-san-franciscos-treasure-who-was-emperor-norton"
+  ],
+  "yt_title": "The Emperor of the United States 👑 #shorts",
+  "set": "old_town",
+  "extras": 34,
+  "characters": [
+   {"id": "norton", "shirt": "#26407a", "pants": "#26407a", "hair": "#3a2a1a", "hat": "tophat", "facing": "away"},
+   {"id": "officer", "shirt": "#1f2a44", "pants": "#1f2a44", "hair": "#3a2a1a", "hat": "cap", "facing": "away"}
+  ],
+  "script": [
+   {"line": "America once had an Emperor. And he was completely broke.", "highlight": "Emperor", "camera": "face", "actions": [{"char": "norton", "action": "idle"}], "sfx": "sting"},
+   {"line": "Joshua Norton lost his whole fortune, betting on rice.", "highlight": "rice", "camera": "prop", "show": "rice"},
+   {"line": "So in 1859, he walked into a San Francisco newspaper with a letter.", "highlight": "letter", "camera": "behind", "actions": [{"char": "norton", "action": "walk_forward"}], "crowd": "walk"},
+   {"line": "It said he was now Emperor of the United States. And they printed it.", "highlight": "printed", "camera": "prop", "show": "newspaper", "sfx": "boom"},
+   {"line": "The amazing part is, the city played along.", "highlight": "city", "camera": "crowd", "crowd": "turn"},
+   {"line": "He made his own money, and some restaurants actually took it.", "highlight": "money", "camera": "prop", "show": "banknote", "sfx": "whoosh"},
+   {"line": "One day, an officer arrested him. The whole city was furious.", "highlight": "furious", "camera": "closeup", "actions": [{"char": "officer", "action": "talk"}], "crowd": "panic", "focus": "officer"},
+   {"line": "The chief of police let him go, and said sorry.", "highlight": "sorry", "camera": "wide", "actions": [{"char": "norton", "action": "idle"}, {"char": "officer", "action": "idle"}]},
+   {"line": "After that, policemen saluted him in the street.", "highlight": "saluted", "camera": "face", "actions": [{"char": "officer", "action": "idle"}], "focus": "officer"},
+   {"line": "He was Emperor for more than twenty years.", "highlight": "twenty", "camera": "establishing", "crowd": "walk"},
+   {"line": "When he died, thousands of people came to say goodbye.", "highlight": "thousands", "camera": "crowd", "crowd": "kneel", "sfx": "rumble"}
+  ]
+ },
+ {
+  "id": "war-followed-him",
+  "title": "The war that followed a man home",
+  "hook": "A war started at this man's house. He moved away. It ended in his living room.",
+  "facts": [
+   "In July 1861 a cannonball landed in the kitchen fireplace of Wilmer McLean's house in Manassas while a general was eating.",
+   "He moved more than 100 miles south, to Appomattox, in 1863.",
+   "On 9 April 1865 an officer asked him for a place to hold a meeting.",
+   "Lee surrendered to Grant in McLean's parlor."
+  ],
+  "sources": [
+   "https://prologue.blogs.archives.gov/2010/11/10/the-peculiar-story-of-wilmer-mclean",
+   "https://www.nps.gov/people/wilmer-mclean.htm"
+  ]
+ },
+ {
+  "id": "pope-trial",
+  "title": "The pope who put a corpse on trial",
+  "hook": "In the year 897, a pope put another pope on trial. The other pope was already dead.",
+  "facts": [
+   "Stephen VI had Formosus dug up about nine months after his death and sat on a throne in court.",
+   "A deacon had to answer for the corpse. It lost.",
+   "The body ended up in the Tiber and washed up on the bank.",
+   "The public turned on Stephen. He was jailed and strangled the same year."
+  ],
+  "avoid": "Religious subject: keep it factual, no jokes about the faith.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Cadaver_Synod",
+   "https://daily.jstor.org/the-cadaver-synod-putting-a-dead-pope-on-trial/"
+  ]
+ },
+ {
+  "id": "eiffel-sale",
+  "title": "The man who sold the Eiffel Tower",
+  "hook": "In 1925, a con man sold the Eiffel Tower for scrap. Then he tried it again.",
+  "facts": [
+   "Victor Lustig posed as a French official and invited scrap dealers to the Hôtel de Crillon, saying the tower had to come down.",
+   "He is said to have pulled it off more than once.",
+   "He also sold a box that he claimed could copy banknotes.",
+   "He was arrested in 1935, escaped, and was caught again within a month.",
+   "Nobody knows who he really was. His death certificate says apprentice salesman."
+  ],
+  "avoid": "The second sale rests on unnamed sources: say 'reportedly'.",
+  "sources": [
+   "https://www.smithsonianmag.com/history/man-who-sold-eiffel-tower-twice-180958370/",
+   "https://www.toureiffel.paris/en/news/history-and-culture/who-sold-eiffel-tower"
+  ]
+ },
+ {
+  "id": "meat-rain",
+  "title": "The day it rained meat",
+  "hook": "On 3 March 1876, it rained meat in Kentucky. Two men tasted it.",
+  "facts": [
+   "Meat fell for several minutes on an area about 100 by 50 yards near Olympia Springs, Kentucky.",
+   "Mrs Crouch was making soap on her porch when it began.",
+   "Two men tried it and guessed lamb or deer.",
+   "Samples turned out to be lung, muscle and cartilage.",
+   "The leading explanation is vultures throwing up in mid-air."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Kentucky_meat_shower",
+   "https://www.scientificamerican.com/article/the-great-kentucky-meat-shower-mystery-unwound-by-projectile-vulture-vomit/"
+  ]
+ },
+ {
+  "id": "molasses-flood",
+  "title": "The flood made of syrup",
+  "hook": "In 1919, Boston was hit by a wave of syrup moving at 35 miles an hour.",
+  "facts": [
+   "On 15 January 1919 a steel tank burst and released over two million gallons of molasses.",
+   "The wave moved at up to 35 mph and was about 15 feet deep in places.",
+   "It killed 21 people and injured 150.",
+   "The walls were too thin, the tank was never tested with water, and groaning noises and cracks were ignored."
+  ],
+  "avoid": "Real deaths: serious tone.",
+  "sources": [
+   "https://www.history.com/articles/great-molasses-flood-science",
+   "https://www.boston.gov/news/100-years-ago-today-molasses-crashes-through-bostons-north-end"
+  ]
+ },
+ {
+  "id": "shampoo-surgeon",
+  "title": "The Indian who gave Britain shampoo",
+  "hook": "A man from Patna opened Britain's first Indian restaurant in 1810. It failed. So he washed the king.",
+  "facts": [
+   "Sake Dean Mahomed was born in Patna in 1759.",
+   "His 1794 travel book is regarded as the first in English by an Indian author.",
+   "He opened the Hindoostane Coffee House in London in 1810, and it ran into difficulty.",
+   "He moved to Brighton in 1814 and opened baths offering shampooing with Indian oils.",
+   "He became shampooing surgeon to two kings, George IV and William IV."
+  ],
+  "sources": [
+   "https://brightonmuseums.org.uk/discovery/history-stories/sake-dean-mahomed-brighton-resident-and-regency-entrepreneur/",
+   "https://www.rcseng.ac.uk/library-and-publications/library/blog/sake-dean-mahomed-and-the-benefits-of-shampooing"
+  ]
+ },
+ {
+  "id": "accidental-blue",
+  "title": "The blue made by mistake",
+  "hook": "A man in Berlin tried to make red paint, and invented a new blue by accident.",
+  "facts": [
+   "Around 1706 Johann Jacob Diesbach was making a red dye with potash that had been contaminated with blood.",
+   "It came out deep blue: Prussian blue.",
+   "Hokusai used it in The Great Wave.",
+   "It put the blue in blueprints.",
+   "It is on the WHO essential medicines list as an antidote to thallium and radioactive caesium."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Prussian_blue",
+   "https://blog.nationalmuseum.ch/en/2026/03/the-swiss-alchemist-who-invented-a-new-shade-of-blue/"
+  ]
+ },
+ {
+  "id": "vomit-doctor",
+  "title": "The student who drank vomit",
+  "hook": "A medical student drank a patient's vomit to prove a point. He was wrong.",
+  "facts": [
+   "Stubbins Ffirth of the University of Pennsylvania wanted to prove yellow fever was not contagious.",
+   "He put infected vomit in cuts and in his eyes, breathed its fumes and drank it.",
+   "He stayed healthy and published his proof in 1804.",
+   "His samples came from late-stage patients who no longer carried the virus. Mosquitoes spread it."
+  ],
+  "avoid": "Gross-out topic, could limit ads.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Stubbins_Ffirth",
+   "https://alphahistory.com/pastpeculiar/1804-med-student-drinking-black-vomit/"
+  ]
+ },
+ {
+  "id": "flying-tailor",
+  "title": "The flying tailor",
+  "hook": "In 1912, a tailor sewed a flying suit and took it up the Eiffel Tower.",
+  "facts": [
+   "Franz Reichelt, an Austro-Hungarian-born tailor in Paris, designed a wearable parachute.",
+   "Police gave permission on the understanding he would use a dummy.",
+   "On 4 February 1912 he jumped himself, from about 57 metres, with cameras filming. The suit did not open and he died."
+  ],
+  "avoid": "A filmed real death: never show it, serious tone only.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Franz_Reichelt",
+   "https://www.atlasobscura.com/articles/flying-tailor-eiffel-paris-france-parachute"
+  ]
+ },
+ {
+  "id": "iron-mike",
+  "title": "The man who wouldn't die",
+  "hook": "In 1933, five men insured a stranger's life. Then he refused to die.",
+  "facts": [
+   "A Bronx speakeasy gang took out life insurance on Michael Malloy under a false name.",
+   "He survived wood alcohol, bad oysters, a rotten sardine sandwich, a freezing night outside and being hit by a cab.",
+   "They finally killed him with gas in February 1933 and collected only 800 dollars.",
+   "Four of them were convicted and executed."
+  ],
+  "avoid": "Murder story: could be age-restricted.",
+  "sources": [
+   "https://www.smithsonianmag.com/history/the-man-who-wouldnt-die-89417903/",
+   "https://en.wikipedia.org/wiki/Michael_Malloy"
+  ]
+ },
+ {
+  "id": "luckiest-idiot",
+  "title": "The luckiest bad businessman",
+  "hook": "This man sold coal to a coal town, and reportedly made a profit.",
+  "facts": [
+   "Timothy Dexter of Newburyport got rich on nearly worthless Continental currency.",
+   "Stories say he shipped coal to Newcastle during a miners' strike and bed warmers to the Caribbean, where they were used for molasses.",
+   "He staged his own funeral to see who would cry.",
+   "His 1802 book had no punctuation. The second edition added a page of it for readers to use as they liked."
+  ],
+  "avoid": "The trade stories are legend: say 'the story goes'.",
+  "sources": [
+   "https://newenglandhistoricalsociety.com/timothy-dexter-ridiculous-millionaire-sold-coals-newcastle/",
+   "https://www.amusingplanet.com/2025/05/timothy-dexters-curious-business.html"
+  ]
+ }
+]

@@ -27,12 +27,17 @@ COLORS = {
     "skin_light": "#f5cfa0", "skin_tan": "#e0a36b", "skin_brown": "#a8693f", "skin_yellow": "#f7d34a",
 }
 
+TRUE_COLOR = ("palace", "old_town", "outback", "ward", "woods", "coast")
+
 
 def hexcol(c):
     c = COLORS.get(c, c)
     if not isinstance(c, str) or not c.startswith("#") or len(c) != 7:
         c = "#8a8f98"
-    return tuple(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)) + (1,)
+    v = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    if SB.get("set") in TRUE_COLOR:  # Blender wants linear light; the older sets were tuned without this step
+        v = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+    return tuple(v) + (1,)
 
 
 # ---------------------------------------------------------------- scene setup
@@ -621,7 +626,181 @@ def set_town():
     CROWD_ZONE = (-8, 8, 2.0, 18.0)
 
 
-SETS.update({"town": set_town, "grand_hall": set_grand_hall, "corridor": set_corridor, "forest": set_forest, "shore": set_shore,
+def bright_sky(sky_color, ambient=0.35):
+    """The camera sees a bright sky; the scene is lit more softly."""
+    BRIGHT["v"] = True
+    world(sky_color, ambient)
+    nt = sc.world.node_tree
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    sky = nt.nodes.new("ShaderNodeBackground")
+    sky.inputs[0].default_value = hexcol(sky_color)
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0])
+    nt.links.new(nt.nodes["Background"].outputs[0], mix.inputs[1])
+    nt.links.new(sky.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], nt.nodes["World Output"].inputs["Surface"])
+    fill = sun((-0.95, 0.15, 0.2), 1.5)  # faces look towards +y, away from the main sun
+    fill.data.color = hexcol("#fff0dc")[:3]
+    _set(fill.data, "use_shadow", False)
+
+
+# ---- places for the history stories
+def set_palace():
+    global CROWD_ZONE
+    BRIGHT["v"] = True
+    CAM_BOUNDS.update(ymin=-11.0, zmax=9.0, xmax=8.0)
+    world("#d9c4a8", 0.45)
+    for x in range(-10, 11, 2):
+        for y in range(-12, 28, 2):
+            box("tile", (2, 2, 0.1), (x, y, -0.05), "#e9dcc3" if (x + y) // 2 % 2 else "#8c5a3c", rough=0.25)
+    box("carpet", (3.0, 38, 0.04), (0, 8, 0.02), "#a3182b", rough=0.95)
+    for x in (-9, 9):
+        box("wall", (0.4, 42, 12), (x, 8, 6), "#f0e2c4")
+        for y in range(-9, 26, 7):
+            box("pilaster", (0.6, 1.1, 12), (x * 0.97, y, 6), "#fbf5e6")
+            box("window", (0.5, 2.6, 6), (x * 0.985, y + 3.5, 5), "#cfe8ff", emit=1.0)
+            box("curtain", (0.55, 0.6, 6.6), (x * 0.97, y + 2.1, 5.1), "#a3182b")
+            box("curtain", (0.55, 0.6, 6.6), (x * 0.97, y + 4.9, 5.1), "#a3182b")
+    box("backwall", (18, 0.4, 12), (0, 27, 6), "#f0e2c4")
+    box("ceiling", (18, 42, 0.4), (0, 8, 12), "#fbf5e6")
+    box("dais", (6, 3.5, 0.6), (0, 24.6, 0.3), "#a3182b")
+    box("seat", (1.8, 1.4, 0.3), (0, 25, 1.7), "#a3182b")
+    LANDMARK["glow"].append(box("throne", (2.0, 0.3, 4.2), (0, 25.8, 2.7), "gold", rough=0.25))
+    for x in (-0.95, 0.95):
+        box("arm", (0.25, 1.4, 1.6), (x, 25, 1.4), "gold", rough=0.25)
+    for y in (0, 9, 18):
+        cyl("chandelier", 1.3, 0.2, (0, y, 8.6), "gold")
+        box("chain", (0.08, 0.08, 3.2), (0, y, 10.3), "gold")
+        for i in range(8):
+            box("candle", (0.14, 0.14, 0.5), (1.2 * math.cos(i * PI / 4), y + 1.2 * math.sin(i * PI / 4), 8.95),
+                "#fff0c0", emit=5)
+        light("POINT", (0, y, 7.6), 1300, "#ffe2ae", 1.0)
+        light("AREA", (0, y, 11.5), 700, "#fff4e0", 8)
+    LANDMARK["loc"] = (0, 25, 2.6)
+    CROWD_ZONE = (-7.5, 7.5, 3.0, 20.0)
+
+
+def set_old_town():
+    global CROWD_ZONE
+    bright_sky("#9ccbf0")
+    box("ground", (80, 120, 0.2), (0, 20, -0.1), "#8f8a80", rough=1.0, grunge=0.8)
+    for _ in range(260):
+        box("cobble", (rng.uniform(0.5, 0.9), rng.uniform(0.4, 0.7), 0.05), (rng.uniform(-6, 6), rng.uniform(-10, 34), 0.01),
+            rng.choice(["#a39d92", "#7d786f", "#b3ada1"]), rough=1.0)
+    cols = ["#f3dcae", "#e9b98f", "#c9d8c0", "#f0c6b8", "#d8cbe2", "#f5ead0"]
+    for i, y in enumerate(range(-8, 34, 6)):
+        for sgn in (-1, 1):
+            h, c = rng.uniform(7, 11), cols[(i * 2 + sgn) % 6]
+            x = sgn * 9.5
+            box("house", (5, 5.7, h), (x, y, h / 2), c, grunge=0.3)
+            box("roof", (5.6, 4.2, 4.2), (x, y, h), "#a8492f", rot=(PI / 4, 0, 0), grunge=0.4)
+            fx = x - sgn * 2.55
+            for bz in (2.9, 5.6):
+                box("beam", (0.1, 5.7, 0.25), (fx, y, bz), "#5a3a22")
+            box("door", (0.12, 1.2, 2.3), (fx, y, 1.15), "#5a3a22")
+            for wy in (-1.8, 1.8):
+                for wz in (1.7, 4.3, 6.8):
+                    if wz + 0.8 < h:
+                        box("win", (0.12, 1.0, 1.3), (fx, y + wy, wz), "#ffe6a8", emit=0.5)
+    box("church", (6, 6, 15), (0, 42, 7.5), "#e8dcc4", grunge=0.5)
+    box("spire", (4.4, 4.4, 4.4), (0, 42, 15), "#4f8f7a", rot=(0.6, 0.6, PI / 4))
+    LANDMARK["glow"].append(box("spire2", (1.2, 1.2, 9), (0, 42, 20), "#4f8f7a"))
+    LANDMARK["loc"] = (0, 39, 9)
+    sun((0.8, 0.25, 0.6), 2.4).data.color = hexcol("#fff0d6")[:3]
+    CROWD_ZONE = (-5.5, 5.5, 4.0, 24.0)
+
+
+def set_outback():
+    global CROWD_ZONE
+    bright_sky("#8fd0ff", 0.4)
+    box("ground", (300, 300, 0.2), (0, 60, -0.1), "#d08a4a", rough=1.0, grunge=0.5)
+    box("road", (5, 200, 0.03), (0, 60, 0.01), "#b87842", rough=1.0, grunge=0.5)
+    for _ in range(110):
+        x, y = rng.uniform(-40, 40), rng.uniform(-6, 90)
+        if abs(x) < 4:
+            continue
+        if rng.random() < 0.18:
+            box("trunk", (0.4, 0.4, 3.4), (x, y, 1.7), "#8a6a4a")
+            for _k in range(3):
+                box("leaf", (rng.uniform(1.6, 3), rng.uniform(1.6, 3), 0.9),
+                    (x + rng.uniform(-0.8, 0.8), y, 3.6 + rng.uniform(-0.3, 0.8)), "#7d9a4e", grunge=0.4)
+        else:
+            z = rng.uniform(0.3, 1.0)
+            box("scrub", (z * 1.4, z * 1.4, z), (x, y, z / 2), rng.choice(["#a8a04e", "#8f9a4a", "#c2a04e"]), grunge=0.4)
+    for x in range(-60, 61, 12):
+        box("mesa", (rng.uniform(9, 14), 8, rng.uniform(3, 9)), (x, 120, 2), "#b5623a", grunge=0.6)
+    LANDMARK["glow"].append(box("tank", (3, 3, 3), (9, 45, 6), "#9aa4ad"))
+    for x in (7.8, 10.2):
+        box("leg", (0.25, 0.25, 5), (x, 45, 2.3), "#6b4a2a")
+    LANDMARK["loc"] = (0, 50, 3)
+    sun((0.7, 0.3, 0.4), 3.0).data.color = hexcol("#ffe9c4")[:3]
+    CROWD_ZONE = (-9, 9, 3.0, 26.0)
+
+
+def set_woods():
+    """The forest in daylight."""
+    bright_sky("#bfe3f2", 0.4)
+    box("ground", (120, 160, 0.2), (0, 40, -0.1), "#6f8f4a", rough=1.0, grunge=0.8)
+    box("path", (3.4, 90, 0.02), (0, 30, 0.01), "#b08a5a", rough=1.0, grunge=0.6)
+    for _ in range(150):
+        x, y = rng.uniform(-28, 28), rng.uniform(-10, 70)
+        if abs(x) < 5:
+            continue
+        h = rng.uniform(4, 8)
+        box("trunk", (0.6, 0.6, h), (x, y, h / 2), "#7a5636", grunge=0.6)
+        for k in range(3):
+            z = rng.uniform(2.4, 3.8) - k * 0.7
+            box("leaf", (z, z, 1.5), (x, y, h - 0.2 + k * 1.2), rng.choice(["#5f9a45", "#78b04f", "#4c8a3d"]), grunge=0.4)
+    for _ in range(40):
+        x, y = rng.choice((-1, 1)) * rng.uniform(3, 9), rng.uniform(-4, 40)
+        box("bush", (1.0, 1.0, 0.7), (x, y, 0.3), rng.choice(["#6aa54a", "#86b858"]), grunge=0.4)
+    LANDMARK["glow"].append(box("rock", (3, 2.4, 2.6), (0, 44, 1.2), "#9a958a", grunge=1.0))
+    LANDMARK["loc"] = (0, 44, 3)
+    sun((0.7, 0.3, 0.5), 2.6).data.color = hexcol("#fff0cc")[:3]
+
+
+def set_coast():
+    """A tropical beach."""
+    bright_sky("#9fdcff", 0.4)
+    box("sand", (120, 40, 0.4), (0, 2, -0.2), "#ecd6a0", rough=1.0, grunge=0.3)
+    box("surf", (120, 1.6, 0.1), (0, 22.6, 0.02), "#f6fcff")
+    box("sea", (400, 300, 0.1), (0, 172, 0), "#2fa3c9", rough=0.15)
+    for x in list(range(-26, -5, 4)) + list(range(6, 27, 4)):
+        y, h = rng.uniform(6, 18), rng.uniform(4, 6)
+        box("palm", (0.4, 0.4, h), (x, y, h / 2), "#9a7348")
+        for k in range(6):
+            a = k * PI / 3
+            box("frond", (2.6, 0.5, 0.12), (x + math.cos(a), y + math.sin(a), h), "#4f9f4a", rot=(0, 0.35, a))
+    LANDMARK["glow"].append(box("isle", (14, 8, 4), (0, 120, 1), "#5f9a5a", grunge=0.6))
+    LANDMARK["loc"] = (0, 60, 3)
+    sun((0.7, 0.3, 0.5), 2.8).data.color = hexcol("#fff0d0")[:3]
+
+
+def set_ward():
+    BRIGHT["v"] = True
+    CAM_BOUNDS.update(ymin=-9.0, zmax=5.4, xmax=6.0)
+    world("#9aa6a6", 0.45)
+    box("floor", (15, 50, 0.1), (0, 12, -0.05), "#9b7f5e", rough=0.6, grunge=0.4)
+    box("ceil", (15, 50, 0.2), (0, 12, 6), "#e6e2d6")
+    for x in (-7, 7):
+        box("wall", (0.3, 50, 6), (x, 12, 3), "#dfe4da")
+        box("dado", (0.34, 50, 1.4), (x, 12, 0.7), "#7fa39a")
+        for y in range(-6, 32, 5):
+            box("win", (0.4, 1.6, 2.4), (x, y + 2.5, 3.6), "#e2f2ff", emit=1.2)
+            s_ = -1 if x > 0 else 1
+            box("bed", (3.0, 1.5, 0.3), (x + s_ * 1.8, y, 0.7), "#f5f5f0")
+            box("blanket", (1.9, 1.56, 0.34), (x + s_ * 2.3, y, 0.72), "#7a9cc0")
+            box("pillow", (0.6, 1.1, 0.25), (x + s_ * 0.7, y, 0.95), "white")
+            box("head", (0.12, 1.6, 1.7), (x + s_ * 0.3, y, 0.85), "#4a4f55")
+    box("backwall", (15, 0.3, 6), (0, 34, 3), "#dfe4da")
+    LANDMARK["glow"].append(box("door", (2.2, 0.3, 3.4), (0, 33.8, 1.7), "#6b4a2b"))
+    LANDMARK["loc"] = (0, 33.8, 2)
+    for y in (-3, 6, 15, 24):
+        light("AREA", (0, y, 5.8), 520, "#fff6e6", 7)
+
+
+SETS.update({"woods": set_woods, "coast": set_coast, "palace": set_palace, "old_town": set_old_town, "outback": set_outback, "ward": set_ward,
+             "town": set_town, "grand_hall": set_grand_hall, "corridor": set_corridor, "forest": set_forest, "shore": set_shore,
              "school_hall": set_school_hall, "backrooms": set_backrooms})
 SETS.get(SB.get("set"), set_office)()
 
@@ -1020,6 +1199,347 @@ for j in range(0 if CINEMA else min(int(SB.get("extras", 4)), len(spots), 8)):
     extras.append(Char(spec, (x, y), facing=fac, extra=True))
 everyone = list(chars.values()) + extras
 
+# ---------------------------------------------------------------- props: things a shot can put on show
+PROP_Y = 6.0  # in front of the main characters, in the aisle
+
+
+def person(root, loc, shirt, facing=0.0, scale=1.0, skin="skin_light", pants="#2b2b2b", hair="#3a2a1a", hat=None):
+    r = empty("person", loc, root)
+    r.rotation_euler = (0, 0, facing)
+    r.scale = (scale,) * 3
+    box("pl", (0.95, 0.46, 0.95), (0, 0, 0.475), pants, r)
+    box("pb", (1.0, 0.5, 1.0), (0, 0, 1.45), shirt, r)
+    for x in (-0.72, 0.72):
+        box("pa", (0.4, 0.42, 0.95), (x, 0, 1.47), shirt, r)
+    box("ph", (0.8, 0.76, 0.78), (0, 0, 2.35), skin, r)
+    box("phair", (0.86, 0.84, 0.2), (0, 0.02, 2.8), hair, r)
+    for x in (-0.17, 0.17):
+        box("pe", (0.1, 0.02, 0.15), (x, -0.39, 2.4), "black", r)
+    if hat:
+        cyl("phat", 0.46, 0.55, (0, 0, 3.1), hat, r)
+        cyl("pbrim", 0.68, 0.06, (0, 0, 2.86), hat, r)
+    return r
+
+
+def table(root, w=2.6, h=1.3, d=1.4, color="#6b4326"):
+    box("top", (w, d, 0.14), (0, 0, h - 0.07), color, root)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            box("leg", (0.14, 0.14, h), (x * (w / 2 - 0.12), y * (d / 2 - 0.12), h / 2 - 0.05), color, root)
+
+
+def skull(root, loc, scale=1.0, color="#efe6cf"):
+    r = empty("skull", loc, root)
+    r.scale = (scale,) * 3
+    box("cran", (1.0, 1.1, 0.8), (0, 0, 0.75), color, r)
+    box("face", (0.76, 0.9, 0.4), (0, -0.05, 0.25), color, r)
+    for x in (-0.23, 0.23):
+        box("eye", (0.26, 0.06, 0.26), (x, -0.55, 0.62), "#1b1512", r)
+        box("tooth", (0.12, 0.05, 0.16), (x * 0.5, -0.52, 0.12), "#fffaf0", r)
+    box("nose", (0.12, 0.06, 0.16), (0, -0.55, 0.4), "#1b1512", r)
+
+
+def pr_skull(r):
+    table(r)
+    skull(r, (0, 0, 1.3), 1.25)
+
+
+def pr_two_skulls(r):
+    box("tomb", (4.0, 1.8, 1.1), (0, 0, 0.55), "#cfcabf", r, grunge=0.6)
+    skull(r, (-0.85, -0.1, 1.1), 1.1)
+    skull(r, (0.85, -0.1, 1.1), 1.1, "#d9c9a0")
+
+
+def pr_coffin(r):
+    box("cof", (1.5, 3.4, 0.9), (0, 0, 0.55), "#6b4326", r, grunge=0.3)
+    box("hollow", (1.2, 3.1, 0.1), (0, 0, 0.98), "#1b1512", r)
+    box("lid", (1.6, 3.5, 0.16), (1.7, 0.3, 0.75), "#7d5030", r, rot=(0, 0.9, 0.1))
+    box("suit", (0.8, 1.1, 0.24), (0, 0.15, 1.05), "#26344d", r)
+    box("legs", (0.7, 1.1, 0.2), (0, -0.95, 1.05), "#1b1b1b", r)
+    box("pillow", (0.9, 0.6, 0.14), (0, 1.1, 1.05), "white", r)  # no head on it
+
+
+def pr_bed(r):
+    box("frame", (2.2, 3.6, 0.5), (0, 0, 0.35), "#6b4326", r)
+    box("straw", (2.0, 3.4, 0.4), (0, 0, 0.8), "#e2c060", r, grunge=0.5)
+    box("sheet", (2.06, 2.2, 0.44), (0, -0.55, 0.82), "#8fa9c9", r)
+    box("body", (1.0, 2.2, 0.4), (0, -0.4, 1.15), "#8fa9c9", r)
+    box("head", (0.7, 0.7, 0.6), (0, 1.1, 1.3), "skin_light", r)
+    box("hair", (0.9, 0.5, 0.66), (0, 1.35, 1.3), "#7a4b2a", r)
+    skull(r, (1.15, -1.4, 0.45), 0.55)
+
+
+def pr_robot(r, open_=False):
+    if open_:
+        for x in (-1.7, 1.7):
+            box("side", (0.12, 1.6, 1.8), (x, 0.3, 0.9), "#7a4a26", r)
+        box("back", (3.4, 0.1, 1.8), (0, 1.05, 0.9), "#54301a", r)
+        box("top", (3.5, 1.7, 0.14), (0, 0.3, 1.85), "#7a4a26", r)
+        person(r, (-0.25, 0.15, 0.02), "#d9d2c0", 0.2, 0.6)
+        box("candle", (0.1, 0.1, 0.35), (1.0, -0.1, 0.2), "#fffaf0", r)
+        box("flame", (0.1, 0.1, 0.18), (1.0, -0.1, 0.48), "#ffb52e", r, emit=8)
+    else:
+        box("cab", (3.5, 1.7, 1.9), (0, 0.3, 0.95), "#7a4a26", r)
+        for x in (-1.1, 0, 1.1):
+            box("door", (1.0, 0.06, 1.4), (x, -0.57, 0.95), "#8f5a30", r)
+            box("knob", (0.1, 0.1, 0.1), (x + 0.35, -0.63, 0.95), "gold", r, rough=0.2)
+    for i in range(8):
+        for j in range(8):
+            box("sq", (0.16, 0.16, 0.04), (-0.56 + i * 0.16, -0.3 + j * 0.13, 1.94), "white" if (i + j) % 2 else "black", r)
+    for i in range(6):
+        box("piece", (0.09, 0.09, 0.28), (-0.5 + i * 0.2, -0.2 + (i * 7 % 5) * 0.14, 2.08), "white" if i % 2 else "maroon", r)
+    person(r, (0, 1.4, 0.75), "#a3182b", 0, 0.95, "#c98f5f", hair="#f4f0e0", hat="#f4f0e0")
+
+
+def pr_basin(r):
+    table(r, color="#9aa4ad")
+    cyl("bowl", 0.95, 0.5, (0, 0, 1.55), "white", r)
+    cyl("water", 0.85, 0.06, (0, 0, 1.79), "#7fd0f0", r)
+    box("jug", (0.45, 0.45, 0.8), (1.0, 0.35, 1.7), "white", r)
+    box("soap", (0.4, 0.26, 0.16), (-1.05, -0.4, 1.38), "#ffe08a", r)
+
+
+def pr_bars(r, a=4.0, b=1.48, la="DOCTORS", lb="MIDWIVES"):
+    """Two columns to compare; the heights are the numbers."""
+    for x, h, c, t in ((-1.0, a, "red", la), (1.0, b, "green", lb)):
+        box("bar", (1.3, 0.8, h), (x, 0, h / 2), c, r)
+        o = sign(t, (x, -0.9, 0.22), (PI / 2, 0, 0), 0.34, "#1b1b1b")
+        o.parent = r
+
+
+def pr_after(r):
+    pr_bars(r, 4.0, 0.52, "BEFORE", "AFTER")
+
+
+def pr_cell(r):
+    box("back", (4.4, 0.2, 3.8), (0, 2.2, 1.9), "#6b6d70", r, grunge=0.8)
+    for x in (-2.2, 2.2):
+        box("side", (0.2, 3.2, 3.8), (x, 0.7, 1.9), "#5d5f62", r, grunge=0.8)
+    box("bench", (3.6, 0.8, 0.5), (0, 1.7, 0.5), "#4a4d52", r)
+    person(r, (0, 1.1, 0), "#c8743a", 0, 0.95, "skin_light")
+    for i in range(9):
+        box("bar", (0.1, 0.1, 3.8), (-2.0 + i * 0.5, -0.9, 1.9), "#22252a", r, rough=0.3)
+    for z in (0.3, 2.0, 3.6):
+        box("rail", (4.2, 0.12, 0.14), (0, -0.9, z), "#22252a", r, rough=0.3)
+    box("lock", (0.5, 0.25, 0.5), (0.75, -1.0, 1.7), "gold", r, rough=0.3)
+
+
+def pr_empty_country(r):
+    for i in range(7):
+        a = 0.9 * i
+        box("palm", (0.25, 0.25, 3.0), (3.2 * math.cos(a), 1.8 + 1.4 * math.sin(a), 1.5), "#7a5a3a", r)
+        for k in range(4):
+            box("leaf", (1.7, 0.35, 0.1), (3.2 * math.cos(a) + 0.6 * math.cos(k * PI / 2), 1.8 + 1.4 * math.sin(a)
+                + 0.6 * math.sin(k * PI / 2), 3.0), "#4f8f4a", r, rot=(0, 0.3, k * PI / 2))
+    box("tent", (1.7, 1.7, 1.7), (0, 0.6, 0.15), "#d9cfb4", r, rot=(PI / 4, 0, 0))
+    box("crate", (0.8, 0.8, 0.8), (-1.6, -0.2, 0.4), "#8a5a30", r)
+    box("crate", (0.6, 0.6, 0.6), (-1.6, -0.2, 1.1), "#9b6a3a", r)
+
+
+def pr_map(r):
+    box("board", (3.6, 0.1, 2.8), (0, 0, 1.9), "#6b4326", r)
+    box("paper", (3.3, 0.06, 2.5), (0, -0.07, 1.9), "#f1e2b8", r)
+    for x, z, w, h in ((-0.5, 2.1, 1.3, 1.0), (0.3, 1.8, 1.1, 0.9), (0.8, 1.35, 0.7, 0.5)):
+        box("land", (w, 0.05, h), (x, -0.11, z), "#7fae5f", r)
+    box("city", (0.18, 0.07, 0.18), (0.3, -0.14, 1.9), "red", r)
+    o = sign("POYAIS", (0, -0.12, 2.75), (PI / 2, 0, 0), 0.5, "#7a1f2b")
+    o.parent = r
+
+
+def pr_ship(r):
+    box("sea", (9, 5, 0.3), (0, 0, 0.15), "#2f7fa8", r, rough=0.2)
+    box("hull", (3.6, 1.3, 0.9), (0, 0, 0.75), "#6b4326", r)
+    box("bow", (0.92, 0.92, 0.9), (1.8, 0, 0.75), "#6b4326", r, rot=(0, 0, PI / 4))
+    for x, h in ((-1.0, 2.6), (0.2, 3.2), (1.3, 2.4)):
+        box("mast", (0.1, 0.1, h), (x, 0, 1.2 + h / 2), "#4a2f1a", r)
+        box("sail", (0.1, 1.9, h * 0.62), (x + 0.12, 0, 1.4 + h * 0.5), "#f6f0de", r, rot=(0, 0, 0.7))
+
+
+def pr_banknote(r):
+    for i in range(3):
+        b = empty("note", (0.15 * i, 0.3 * i, 1.7 + 0.5 * i), r)
+        b.rotation_euler = (-0.15, 0, 0.08 * (i - 1))
+        box("note", (3.2, 0.05, 1.5), (0, 0, 0), "#d9e3bf", b)
+        box("edge", (2.9, 0.06, 1.25), (0, -0.01, 0), "#8aa06a", b)
+        box("in", (2.7, 0.07, 1.05), (0, -0.02, 0), "#e8efd2", b)
+        cyl("seal", 0.36, 0.1, (0.85, -0.03, 0), "#7a1f2b", b, rot=(PI / 2, 0, 0))
+        o = sign("10", (-0.7, -0.09, 0), (PI / 2, 0, 0), 0.7, "#4a5a34")
+        o.parent = b
+
+
+def pr_statues(r):
+    cols = ["#e9e2d0", "#d7c7a8", "#c9d8d8", "#e2b9a0", "#b9c9a8"]
+    for i in range(5):
+        for j in range(3):
+            x = (i - 2) * 1.25
+            box("plinth", (0.7, 0.7, 0.5), (x, j * 1.6, 0.25), "#9a958a", r, grunge=0.8)
+            person(r, (x, j * 1.6, 0.5), cols[(i + j) % 5], 0, 0.62, cols[(i * 2 + j) % 5], cols[(i + 2) % 5], cols[(i + 3) % 5])
+
+
+def pr_rubble(r):
+    for _ in range(46):
+        s_ = rng.uniform(0.2, 0.7)
+        a, d = rng.uniform(0, 2 * PI), rng.uniform(0, 1.9)
+        box("rub", (s_, s_ * rng.uniform(0.6, 1.2), s_ * 0.6), (d * math.cos(a), d * math.sin(a), max(0.15, 1.4 - d * 0.7)
+            * rng.uniform(0.3, 1)), rng.choice(["#b5523a", "#cfd6d8", "#9a958a", "#6fa8c0", "#e2d6b8"]), r,
+            rot=(rng.uniform(0, 1), rng.uniform(0, 1), rng.uniform(0, 3)))
+
+
+def pr_bulldozer(r):
+    for x in (-0.95, 0.95):
+        box("track", (0.5, 3.0, 0.9), (x, 0.4, 0.45), "#22252a", r)
+    box("body", (1.6, 2.2, 1.0), (0, 0.3, 1.2), "yellow", r)
+    box("cab", (1.4, 1.1, 1.3), (0, 1.0, 2.2), "yellow", r)
+    box("glass", (1.1, 0.06, 0.8), (0, 0.42, 2.3), "#bfe6ff", r, rough=0.1)
+    box("blade", (3.0, 0.2, 1.2), (0, -1.5, 0.65), "#9aa4ad", r, rot=(0.15, 0, 0))
+
+
+def emu(root, loc, facing=0.0, scale=1.0):
+    r = empty("emu", loc, root)
+    r.rotation_euler = (0, 0, facing)
+    r.scale = (scale,) * 3
+    for x in (-0.25, 0.25):
+        box("leg", (0.14, 0.14, 1.2), (x, 0, 0.6), "#8a7a62", r)
+        box("foot", (0.22, 0.45, 0.08), (x, -0.12, 0.04), "#6b5d49", r)
+    box("body", (1.0, 1.6, 0.95), (0, 0.15, 1.6), "#4f3b2a", r, grunge=0.8)
+    box("tail", (0.8, 0.5, 0.7), (0, 1.0, 1.4), "#3b2b1e", r, rot=(-0.4, 0, 0))
+    box("neck", (0.26, 0.26, 1.4), (0, -0.7, 2.5), "#5d6f7d", r, rot=(0.12, 0, 0))
+    box("head", (0.36, 0.42, 0.34), (0, -0.85, 3.3), "#2f2620", r)
+    box("beak", (0.16, 0.32, 0.12), (0, -1.18, 3.26), "#c9a24a", r)
+    for x in (-0.19, 0.19):
+        box("eye", (0.03, 0.12, 0.12), (x, -0.92, 3.36), "#ff8a2a", r, emit=0.5)
+
+
+def pr_emu(r):
+    emu(r, (0, 0, 0), 0.35, 1.15)
+
+
+def pr_emus(r):
+    for _ in range(26):
+        emu(r, (rng.uniform(-6, 6), rng.uniform(0, 16), 0), rng.uniform(-0.8, 0.8), rng.uniform(0.75, 1.05))
+
+
+def gun(root, loc):
+    r = empty("gun", loc, root)
+    for x in (-0.3, 0.3):
+        box("leg", (0.08, 0.08, 0.9), (x, -0.2, 0.4), "#3b3f45", r, rot=(0, x, 0))
+    cyl("barrel", 0.13, 1.8, (0, -0.6, 0.9), "#2c3036", r, rot=(PI / 2, 0, 0))
+    cyl("drum", 0.36, 0.14, (0, 0.2, 1.1), "#2c3036", r)
+    box("stock", (0.14, 0.7, 0.2), (0, 0.65, 0.85), "#7a4a26", r)
+
+
+def pr_soldiers(r):
+    for x in (-1.5, 0, 1.5):
+        person(r, (x, 0.6 + abs(x) * 0.3, 0), "#a08a55", 0, 1.0, "skin_light", "#8a7648", hat="#8a7648")
+    gun(r, (-0.75, -0.6, 0))
+    gun(r, (0.75, -0.6, 0))
+
+
+def vehicle(root, body, truck):
+    for x in (-0.95, 0.95):
+        for y in (-1.3, 1.4):
+            cyl("wheel", 0.5, 0.25, (x, y, 0.5), "#22252a", root, rot=(0, PI / 2, 0))
+            cyl("hub", 0.2, 0.28, (x, y, 0.5), "#cfc7b0", root, rot=(0, PI / 2, 0))
+    box("chassis", (1.7, 3.8, 0.35), (0, 0, 0.75), body, root)
+    box("hood", (1.2, 1.1, 0.75), (0, -1.3, 1.25), body, root)
+    box("grille", (0.9, 0.06, 0.6), (0, -1.88, 1.2), "#b8bec4", root, rough=0.2)
+    for x in (-0.6, 0.6):
+        cyl("lamp", 0.18, 0.15, (x, -1.9, 1.35), "#fff6d0", root, rot=(PI / 2, 0, 0))
+    if truck:
+        box("cab", (1.6, 0.9, 1.3), (0, -0.4, 1.55), body, root)
+        box("bed", (1.8, 2.0, 0.6), (0, 1.0, 1.2), "#7a5a34", root)
+        gun(root, (0, 1.1, 1.4))
+    else:
+        box("tub", (1.6, 2.1, 0.7), (0, 0.6, 1.25), body, root)
+        box("seat", (1.3, 0.3, 0.8), (0, 1.3, 1.7), "#3a2a1a", root)
+        person(root, (-0.38, 0.9, 0.85), "#e8e4d8", 0, 0.62)
+        person(root, (0.38, 0.9, 0.85), "white", 0, 0.62, hair="#7a4b2a")
+
+
+def pr_truck(r):
+    vehicle(r, "#6f7a4a", True)
+
+
+def pr_car(r):
+    vehicle(r, "#7a1f2b", False)
+
+
+def pr_apples(r):
+    box("crate", (2.4, 1.6, 1.0), (0, 0, 0.5), "#a8743f", r)
+    for i in range(14):
+        c = "#6b4a1e" if i % 3 == 0 else "#b8322a"
+        box("apple", (0.42, 0.42, 0.4), (-0.9 + (i % 5) * 0.45, -0.5 + (i // 5) * 0.5, 1.15), c, r, rot=(0, 0, i))
+
+
+def pr_poison(r):
+    table(r)
+    cyl("bottle", 0.42, 1.1, (-0.5, 0, 1.85), "#3f7a4a", r)
+    cyl("neck", 0.16, 0.5, (-0.5, 0, 2.6), "#3f7a4a", r)
+    box("label", (0.5, 0.05, 0.5), (-0.5, -0.42, 1.85), "white", r)
+    skull(r, (-0.5, -0.44, 1.68), 0.3, "#1b1b1b")
+    for x in (0.4, 0.85):
+        cyl("egg", 0.2, 0.36, (x, -0.1, 1.5), "#fff4e0", r)
+
+
+def pr_dog(r):
+    box("body", (0.7, 1.6, 0.7), (0, 0.2, 1.0), "#7a5a3a", r)
+    for x in (-0.24, 0.24):
+        for y in (-0.4, 0.8):
+            box("leg", (0.18, 0.18, 0.8), (x, y, 0.4), "#6b4e32", r)
+        box("ear", (0.18, 0.12, 0.35), (x, -0.75, 1.95), "#4a3522", r)
+    box("head", (0.66, 0.6, 0.6), (0, -0.85, 1.5), "#7a5a3a", r)
+    box("snout", (0.36, 0.4, 0.28), (0, -1.3, 1.36), "#5d4229", r)
+    box("teeth", (0.3, 0.05, 0.08), (0, -1.51, 1.26), "white", r)
+    for x in (-0.16, 0.16):
+        box("eye", (0.1, 0.03, 0.1), (x, -1.16, 1.62), "#ffd23a", r, emit=0.6)
+    box("tail", (0.14, 0.8, 0.14), (0, 1.3, 1.4), "#6b4e32", r, rot=(0.7, 0, 0))
+
+
+def pr_newspaper(r):
+    box("page", (2.9, 0.08, 3.7), (0, 0, 2.0), "#f3eedf", r, rot=(-0.08, 0, 0))
+    o = sign("DAILY BULLETIN", (0, 0.03, 3.45), (PI / 2 - 0.08, 0, 0), 0.3, "#1b1b1b")
+    o.parent = r
+    o = sign("EMPEROR!", (0, -0.01, 2.9), (PI / 2 - 0.08, 0, 0), 0.52, "#1b1b1b")
+    o.parent = r
+    box("photo", (1.1, 0.05, 1.3), (-0.7, -0.1, 1.75), "#8a857a", r, rot=(-0.08, 0, 0))
+    for i in range(9):
+        box("ln", (1.1, 0.04, 0.07), (0.7, -0.12 + i * 0.012, 2.35 - i * 0.16), "#8a857a", r)
+
+
+def pr_rice(r):
+    for x, y, z in ((-1.1, 0, 0), (0, 0, 0), (1.1, 0, 0), (-0.55, 0, 0.75), (0.55, 0, 0.75), (0, 0, 1.5)):
+        box("sack", (1.0, 0.8, 0.72), (x, y, z + 0.38), "#d9c39a", r, grunge=0.4)
+        box("tie", (0.3, 0.3, 0.14), (x, -0.42, z + 0.4), "#b0905a", r)
+
+
+PROPS = {k[3:]: v for k, v in list(globals().items()) if k.startswith("pr_")}
+PROPS["robot_open"] = lambda r: pr_robot(r, True)
+PROP_ROOTS = {}
+PROP_END = {}
+
+
+def show_prop(name, f0, f1):
+    """Put a prop on stage for these frames only. "text:18 DAYS" shows big letters."""
+    r = PROP_ROOTS.get(name)
+    if r is None:
+        r = PROP_ROOTS[name] = empty("prop", (0, PROP_Y, 0))
+        if name.startswith("text:"):
+            for i, part in enumerate(name[5:].split("|")):
+                o = sign(part, (0, 0, 3.0 - i * 1.15), (PI / 2, 0, 0), min(1.5, 6.4 / max(len(part), 1)), "#ffd23a")
+                o.data.extrude = 0.14
+                o.parent = r
+        else:
+            PROPS[name](r)
+        PROP_END[name] = None
+    keys = [(f0, 1.0), (f1, 0.0)]
+    if PROP_END.get(name) != f0:  # not already showing in the shot before
+        keys.insert(0, (f0 - 1, 0.0))
+    for f, k in keys:
+        r.scale = (k, k, k)
+        r.keyframe_insert("scale", frame=f)
+    PROP_END[name] = f1
+
+
 # ---------------------------------------------------------------- shots, actions, cameras
 cam_data = bpy.data.cameras.new("cam")
 cam = bpy.data.objects.new("cam", cam_data)
@@ -1189,6 +1709,10 @@ def cine_camera(kind, foc, pre, f0, f1):
         cs, ce = (-5 * sd, y0 - 5, 3.4), (5 * sd, y0 - 4.5, 3.4)
         a_s = a_e = (0, (y0 + y1) / 2, 1.6)
         lens = 24
+    elif kind == "prop":  # slow push in on the thing being shown
+        cs, ce = (1.7 * sd, PROP_Y - 7.6, 3.1), (1.1 * sd, PROP_Y - 6.3, 2.8)
+        a_s = a_e = (0, PROP_Y, 1.0)
+        lens = 34
     elif kind == "top":
         cs, ce = (px, py - 0.6, 12), (px, py - 0.5, 9.5)
         a_s = a_e = (px, py + 0.5, 0)
@@ -1217,6 +1741,7 @@ def cine_camera(kind, foc, pre, f0, f1):
     return cs
 
 
+OFF_STAGE = set()  # main characters hidden by the previous shot
 total_frames = 1
 for shot in SB["shots"]:
     f0 = int(round(shot["start"] * FPS)) + 1
@@ -1253,6 +1778,17 @@ for shot in SB["shots"]:
     foc_c = chars.get(shot.get("focus")) or (list(chars.values())[0] if chars else None)
     for ev in shot.get("events", []) or []:
         event(ev, f0, f1, foc_c)
+    if CINEMA and shot.get("camera") == "prop":  # the cast would stand between the camera and the prop
+        for c in chars.values():
+            for f, k in ((f0 - 1, 1.0 if c.id not in OFF_STAGE else 0.0), (f0, 0.0), (f1 - 1, 0.0), (f1, 1.0)):
+                if f >= 0:
+                    c.root.scale = (k, k, k)
+                    c.root.keyframe_insert("scale", frame=f)
+        OFF_STAGE.update(chars)
+    else:
+        OFF_STAGE.clear()
+    if shot.get("show"):
+        show_prop(shot["show"], f0, f1)
     if CINEMA:
         cs = cine_camera(shot.get("camera", "wide"), foc_c, pre, f0, f1)
         if shot.get("shake"):
@@ -1304,6 +1840,11 @@ if CINEMA:
                 m.scale = 40
                 m.strength = 0.06
     for fc in cam_data.animation_data.action.fcurves:
+        for kp in fc.keyframe_points:
+            kp.interpolation = "CONSTANT"
+
+for r in PROP_ROOTS.values():  # props cut in and out, they don't grow
+    for fc in r.animation_data.action.fcurves:
         for kp in fc.keyframe_points:
             kp.interpolation = "CONSTANT"
 
