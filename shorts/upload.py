@@ -34,8 +34,8 @@ def upload(path: str, title: str, description: str, tags: list[str], privacy: st
             "description": description[:4900],
             "tags": [t[:30] for t in tags][:15],
             "categoryId": "23",  # Comedy
-            "defaultLanguage": "hi",
-            "defaultAudioLanguage": "hi",
+            "defaultLanguage": "en",
+            "defaultAudioLanguage": "en",
         },
         "status": {
             "privacyStatus": privacy,

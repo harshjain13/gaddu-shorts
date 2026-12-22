@@ -1,8 +1,11 @@
 """One run = pick a real Reddit story -> retell -> voice -> parkour background -> post card + captions -> upload.
 
-  python -m shorts.reddit_main               # full run, uploads publicly
-  python -m shorts.reddit_main --no-upload   # make the video only
-  python -m shorts.reddit_main --demo        # offline test: canned story, no Gemini/archive
+  python -m shorts.reddit_main               # full run, uploads one video publicly
+  python -m shorts.reddit_main --no-upload   # make a new story's video(s) only, both parts if it has two
+  python -m shorts.reddit_main --demo        # offline test: canned two-part story, no Gemini/archive
+
+Finished scripts wait in state/reddit_ready.json in posting order: part 2 goes out in the slot after part 1, and a
+couple of spare stories keep the channel posting when the Reddit archive is down.
 """
 import argparse
 import datetime as dt
@@ -22,6 +25,8 @@ from shorts import voice  # noqa: E402
 from shorts.blocky_main import esc, ff, trim_silence, ts  # noqa: E402
 
 HISTORY = ROOT / "state" / "history.json"
+READY = ROOT / "state" / "reddit_ready.json"
+SPARE_STORIES = 2
 FONTS = ROOT / "assets" / "fonts"
 FONT = FONTS / "Montserrat-ExtraBold.ttf"
 W, H = 1080, 1920
@@ -39,6 +44,10 @@ DEMO = {
     "yt_title": "He wanted MY parking spot 🚗 #shorts", "description": "Demo.", "tags": ["demo"],
     "job": "demo parking spot", "source_id": "demo", "subreddit": "AmItheAsshole", "score": 4712, "comments": 1033,
 }
+DEMO_PARTS = [
+    {**DEMO, "part": 1, "parts": 2},
+    {**DEMO, "part": 2, "parts": 2, "spoken_title": "Part two. My neighbour wanted my parking spot, and I said no."},
+]
 
 
 def fmt_count(n: int) -> str:
@@ -69,6 +78,12 @@ def post_card(ep: dict, out: Path) -> Path:
     d.text((ax + ar, ay + ar + 2 * scale), "r/", font=f_name, fill="white", anchor="mm")
     d.text((ax + 2 * ar + 22 * scale, ay + 6 * scale), f"r/{ep['subreddit']}", font=f_name, fill=(20, 20, 20, 255))
     d.text((ax + 2 * ar + 22 * scale, ay + 50 * scale), "Reddit story · retold", font=f_small, fill=(128, 128, 128, 255))
+    if ep.get("part"):
+        label = f"PART {ep['part']}"
+        right, pad = (cw - 40) * scale, 22 * scale
+        left = right - d.textlength(label, font=f_name) - 2 * pad
+        d.rounded_rectangle((left, 46 * scale, right, 106 * scale), radius=30 * scale, fill=(255, 69, 0, 255))
+        d.text(((left + right) / 2, 76 * scale), label, font=f_name, fill="white", anchor="mm")
     # title
     y = 150 * scale
     for ln in lines:
@@ -91,7 +106,7 @@ def post_card(ep: dict, out: Path) -> Path:
     return out
 
 
-def build_ass(words: list[dict], start_at: float, total: float, out: Path) -> Path:
+def build_ass(words: list[dict], start_at: float, total: float, out: Path, part: int | None = None) -> Path:
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -101,11 +116,14 @@ WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,Montserrat ExtraBold,104,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,1,0,1,9,4,5,80,80,0,1
+Style: Part,Montserrat ExtraBold,54,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,1,0,1,6,2,8,80,80,230,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ev, chunk = [], []
+    if part:  # stays on screen once the post card has gone
+        ev.append(f"Dialogue: 0,{ts(start_at + 0.15)},{ts(total)},Part,,0,0,0,,PART {part}")
     chunks = []
     for wd in words:
         chunk.append(wd)
@@ -131,25 +149,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return out
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--no-upload", action="store_true")
-    ap.add_argument("--demo", action="store_true")
-    ap.add_argument("--privacy", default=os.environ.get("YT_PRIVACY", "public"))
-    args = ap.parse_args()
-
-    history = json.loads(HISTORY.read_text()) if HISTORY.exists() else []
-    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M")
-    work = (ROOT / "work" / stamp).resolve()
+def make_video(ep: dict, work: Path, out: Path) -> None:
     work.mkdir(parents=True, exist_ok=True)
-    (ROOT / "out").mkdir(exist_ok=True)
-
-    if args.demo:
-        ep = dict(DEMO)
-    else:
-        from shorts.reddit import write_reddit
-        ep = write_reddit(history)
-    ep["format"] = "reddit"
+    out.parent.mkdir(exist_ok=True)
     print(f"[1/5] Story: {ep['job']} | {ep['yt_title']}", flush=True)
 
     # voice: title, a short beat, then the story
@@ -186,10 +188,9 @@ def main() -> int:
     print(f"[3/5] Background: {len(list(frames.glob('*.png')))} frames", flush=True)
 
     card = post_card(ep, work / "card.png")
-    ass = build_ass(s_words, story_at, total, work / "captions.ass")
+    ass = build_ass(s_words, story_at, total, work / "captions.ass", ep.get("part"))
     bgm = music_mod.synth_beat(total + 1, work / "music.wav")
     card_end = story_at + 0.15
-    out = (ROOT / "out" / f"{stamp}.mp4").resolve()
     ff("-framerate", str(FPS), "-i", "frames/%04d.png", "-loop", "1", "-t", f"{card_end:.2f}", "-i", card.name,
        "-i", "voice.wav", "-stream_loop", "-1", "-i", str(Path(bgm).resolve()),
        "-filter_complex",
@@ -202,22 +203,98 @@ def main() -> int:
        "-map", "[v]", "-map", "[a]", "-t", f"{total:.2f}",
        "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-pix_fmt", "yuv420p", "-r", "30",
        "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-movflags", "+faststart", str(out), cwd=work)
-    (work / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
+    for path in (work / "episode.json", out.with_suffix(".json")):
+        path.write_text(json.dumps(ep, ensure_ascii=False, indent=2))
     print(f"[4/5] Rendered {out} ({total:.1f}s)", flush=True)
 
-    entry = {"time": stamp, "job": ep["job"], "title": ep["yt_title"], "format": "reddit", "source_id": ep["source_id"]}
-    if args.no_upload or args.demo:
+
+def load(path: Path) -> list[dict]:
+    return json.loads(path.read_text()) if path.exists() else []
+
+
+def save(path: Path, items: list[dict]) -> None:
+    path.write_text(json.dumps(items, ensure_ascii=False, indent=2) + "\n")
+
+
+def used_ids(history: list[dict], ready: list[dict]) -> set[str]:
+    return {e["source_id"] for e in history + ready if e.get("source_id")}
+
+
+def next_up(history: list[dict], ready: list[dict]) -> list[dict]:
+    """The ready list with the video to post now at the front."""
+    from shorts.reddit import queued, write_reddit
+    if ready and ready[0].get("part") == 2:  # never leave a story half told
+        return ready
+    used = used_ids(history, ready)
+    if not ready or queued(used):  # hand-picked posts jump ahead of the spare stories
+        try:
+            return write_reddit(used) + ready
+        except Exception:
+            if not ready:
+                raise
+            print("Could not write the hand-picked story, using a spare one", flush=True)
+    return ready
+
+
+def refill(history: list[dict], ready: list[dict]) -> None:
+    """Keep spare stories written ahead. The video is already posted, so a failure here only gets logged."""
+    from shorts.reddit import write_reddit
+    while len({e["source_id"] for e in ready if e.get("part") != 2}) < SPARE_STORIES:
+        try:
+            ready += write_reddit(used_ids(history, ready))
+        except Exception as e:
+            print(f"Could not write a spare story: {e}", flush=True)
+            return
+        save(READY, ready)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-upload", action="store_true")
+    ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--privacy", default=os.environ.get("YT_PRIVACY", "public"))
+    args = ap.parse_args()
+
+    history, ready = load(HISTORY), load(READY)
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M")
+
+    def paths(ep):
+        name = f"{stamp}-part{ep['part']}" if ep.get("part") else stamp
+        return (ROOT / "work" / name).resolve(), (ROOT / "out" / f"{name}.mp4").resolve()
+
+    if args.demo or args.no_upload:  # a test: changes no state, so it never uses up a story
+        if args.demo:
+            episodes = DEMO_PARTS
+        else:
+            from shorts.reddit import write_reddit
+            episodes = write_reddit(used_ids(history, ready))
+        for ep in episodes:
+            make_video(ep, *paths(ep))
         print("[5/5] Upload skipped", flush=True)
-        if not args.demo:
-            history.append(entry)
-            HISTORY.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n")
         return 0
+
+    ready = next_up(history, ready)
+    save(READY, ready)
+    ep = ready[0]
+    if ep.get("part") == 2:
+        first = next((e for e in history if e.get("source_id") == ep["source_id"] and e.get("video_id")), None)
+        if first:
+            ep["description"] += f"\n\nPart 1: https://youtube.com/shorts/{first['video_id']}"
+    work, out = paths(ep)
+    make_video(ep, work, out)
+
     from shorts.upload import upload
     res = upload(str(out), ep["yt_title"], ep["description"], ep.get("tags", []), privacy=args.privacy)
-    entry.update(video_id=res["id"], privacy=res["privacy"])
+    entry = {"time": stamp, "job": ep["job"], "title": ep["yt_title"], "format": "reddit", "source_id": ep["source_id"],
+             "video_id": res["id"], "privacy": res["privacy"]}
+    if ep.get("part"):
+        entry.update(part=ep["part"], parts=ep["parts"])
     history.append(entry)
-    HISTORY.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n")
+    ready = ready[1:]
+    save(HISTORY, history)
+    save(READY, ready)
     print(f"[5/5] Uploaded {res['url']} ({res['privacy']})", flush=True)
+    refill(history, ready)
     if args.privacy == "public" and res["privacy"] != "public":
         print("WARNING: YouTube set this video to", res["privacy"])
         return 2

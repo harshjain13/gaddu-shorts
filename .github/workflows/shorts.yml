@@ -15,7 +15,7 @@ on:
         type: boolean
         default: true
       format:
-        description: "Video type (blank = alternate): story or reddit"
+        description: "Video type (blank = reddit): reddit or story"
         type: string
         default: ""
       tone:
@@ -94,11 +94,8 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           FORMAT_IN: ${{ inputs.format }}
         run: |
-          # Alternate the two video types: animated story <-> Reddit story (whichever wasn't posted last).
-          FMT="$FORMAT_IN"
-          if [ -z "$FMT" ]; then
-            FMT=$(python3 -c "import json;h=[e for e in json.load(open('state/history.json')) if e.get('video_id')];print('story' if h and h[-1].get('format')=='reddit' else 'reddit')")
-          fi
+          # Reddit stories only (Harsh, 2026-12-22). "story" still works as a manual choice.
+          FMT="${FORMAT_IN:-reddit}"
           MOD=shorts.blocky_main
           [ "$FMT" = "reddit" ] && MOD=shorts.reddit_main
           echo "Video type: $FMT"
@@ -131,7 +128,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="preview-${{ github.run_number }}"
-          gh release create "$TAG" out/*.mp4 work/*/episode.json --title "Test preview ${{ github.run_number }}" --notes "Test render, not posted." --prerelease --latest=false
+          shopt -s nullglob
+          gh release create "$TAG" out/*.mp4 out/*.json --title "Test preview ${{ github.run_number }}" --notes "Test render, not posted." --prerelease --latest=false
 
       - name: Keep the video for 7 days
         if: always()
@@ -145,9 +143,14 @@ jobs:
           if-no-files-found: ignore
 
       - name: Save episode history
-        if: always()
+        if: always() && (github.event_name != 'workflow_dispatch' || inputs.upload)
         run: |
           git config user.name "shorts-bot"
           git config user.email "shorts-bot@users.noreply.github.com"
           git add state/history.json assets/character_ref.jpg 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "Episode log update" && git pull --rebase -q && git push)
+          git add state/reddit_ready.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Episode log update"
+          # Losing this would post the same part twice, so retry if another job pushed first.
+          for i in 1 2 3 4; do git pull --rebase -q && git push -q && exit 0; sleep $((i*5)); done
+          exit 1
