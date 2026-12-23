@@ -34,7 +34,7 @@ TWO_PART_WORDS = 450  # posts at least this long are told in two parts
 MAX_POST_WORDS = 3500
 UA = {"User-Agent": "story-shorts/1.0 (+https://github.com/harshjain13/gaddu-shorts)"}
 BAD = re.compile(r"\b(suicid|self.harm|rape|sexual|abus|molest|overdos|died|death|funeral|cancer|nsfw|porn|kink|sex|masturbat|orgasm|"
-                 r"penis|vagina|threesome|slut|whore|drugged)",
+                 r"penis|vagina|threesome|slut|whore|drugged|weed|marijuana|cannabis|cocaine|heroin)",
                  re.I)
 
 
@@ -169,7 +169,8 @@ Retell it IN YOUR OWN WORDS, first person, as the original poster. Rules:
 - End the story with one short question to the viewer that makes them comment (e.g. "So... am I the jerk?",
   "What would you have done?").
 - "title_card": the post title cleaned up for display (max 120 chars, swear words softened, AITA can stay).
-- If the post is about self-harm, sexual content, abuse of a child, serious violence, a real death or a real
+- Spelling and grammar must be correct everywhere, titles included.
+- If the post is about self-harm, sexual content, drug use, abuse of a child, serious violence, a real death or a real
   identifiable person, or it is not a story at all, set "safe": false.
 
 Return ONLY JSON:
