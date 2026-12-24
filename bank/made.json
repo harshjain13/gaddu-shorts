@@ -388,6 +388,17 @@
   ],
   "sources": [
    "https://www.historyhit.com/alexander-cummings-the-scottish-pioneer-of-the-flush-toilet/"
+  ],
+  "yt_title": "Why every toilet has a bendy pipe 🚽 #shorts",
+  "final": 5,
+  "script": [
+   {"line": "Take a pipe, and bend it like an S.", "highlight": "bend", "add": "BENDY PIPE"},
+   {"line": "Leave some water in the bend. It stops the smell from coming back up.", "highlight": "smell", "add": "+ WATER"},
+   {"line": "Put a bowl on top.", "highlight": "bowl", "add": "+ BOWL"},
+   {"line": "Hang a tank of water up high.", "highlight": "high", "add": "+ TANK"},
+   {"line": "Add a chain. Pull it, and gravity does the rest.", "highlight": "gravity", "add": "+ CHAIN"},
+   {"line": "Congratulations! You've made a toilet.", "highlight": "toilet", "add": "TOILET"},
+   {"line": "The first patent for one went to a watchmaker, in 1775. And your toilet still has his bend.", "highlight": "watchmaker"}
   ]
  },
  {
@@ -402,10 +413,25 @@
   ],
   "payoff": "Congratulations, you've made a microwave. The 1955 home version cost 1,295 dollars.",
   "facts": [
-   "Raytheon's Percy Spencer filed patents in 1946. The melted snack story comes from a 1958 magazine and is not fully supported."
+   "Raytheon's Percy Spencer filed patents in 1946. The melted snack story comes from a 1958 magazine and is not fully supported.",
+   "Magnetrons made the microwaves for military radar in World War Two.",
+   "Tappan's RL-1, the first home oven, went on sale in 1955 for 1,295 dollars."
   ],
   "sources": [
-   "https://spectrum.ieee.org/a-brief-history-of-the-microwave-oven"
+   "https://spectrum.ieee.org/a-brief-history-of-the-microwave-oven",
+   "https://hyperphysics.gsu.edu/hbase/waves/mwoven.html"
+  ],
+  "yt_title": "Your microwave is a tiny radar 📡 #shorts",
+  "final": 6,
+  "script": [
+   {"line": "Take a magnetron, the tube that powered radar in World War Two.", "highlight": "radar", "add": "MAGNETRON"},
+   {"line": "Put it on the side of a metal box, so the waves bounce around inside.", "highlight": "bounce", "add": "+ METAL BOX"},
+   {"line": "Add a plate that turns, so nothing stays cold.", "highlight": "turns", "add": "+ TURNTABLE"},
+   {"line": "Now put in last night's pizza.", "highlight": "pizza", "add": "+ OLD PIZZA"},
+   {"line": "Add a door with tiny holes. Light gets out, but the microwaves can't.", "highlight": "holes", "add": "+ DOOR"},
+   {"line": "And some buttons. You'll only ever use one.", "highlight": "one", "add": "+ BUTTONS"},
+   {"line": "Congratulations! You've made a microwave.", "highlight": "microwave", "add": "MICROWAVE"},
+   {"line": "The first one for homes came out in 1955. It cost more than a thousand dollars.", "highlight": "thousand"}
   ]
  },
  {
@@ -465,6 +491,86 @@
   ],
   "sources": [
    "https://www.smithsonianmag.com/innovation/accidental-invention-bubble-wrap-180971325/"
+  ],
+  "yt_title": "Bubble wrap was a failed wallpaper 🫧 #shorts",
+  "final": 6,
+  "script": [
+   {"line": "Take a plastic shower curtain.", "highlight": "curtain", "add": "SHOWER CURTAIN"},
+   {"line": "Put another one on top.", "highlight": "another", "add": "+ ANOTHER ONE"},
+   {"line": "Stick them together with heat.", "highlight": "heat", "add": "+ HEAT"},
+   {"line": "Oops. Now there's air trapped inside.", "highlight": "air", "add": "+ TRAPPED AIR"},
+   {"line": "Try to sell it as wallpaper. It flops.", "highlight": "flops", "add": "+ A WALL"},
+   {"line": "So take a very expensive computer.", "highlight": "computer", "add": "+ COMPUTER"},
+   {"line": "And wrap it. Congratulations! You've made bubble wrap.", "highlight": "bubble", "add": "BUBBLE WRAP"},
+   {"line": "It was invented in 1957. It only took off when IBM needed to ship its computers safely.", "highlight": "IBM"}
+  ]
+ },
+ {
+  "id": "zip",
+  "title": "Zip",
+  "hook": "Take two rows of tiny hooks that can't hold anything on their own.",
+  "steps": [
+   "a row of metal teeth on a strip of cloth",
+   "a second row, shifted by half a tooth",
+   "a slider with a Y-shaped channel inside",
+   "a pull tab",
+   "a stop at each end"
+  ],
+  "payoff": "Congratulations, you've made a zip. It got its name from a pair of rubber boots.",
+  "facts": [
+   "The slider's Y-shaped channel pushes the teeth together one way and splits them apart the other way.",
+   "Whitcomb Judson patented an early version in 1893. Gideon Sundback's redesign had ten or eleven teeth per inch instead of about four.",
+   "B.F. Goodrich used it on rubber boots in 1923 and called it the zipper."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Zipper",
+   "https://daily.jstor.org/how-wwi-made-the-zipper-a-success/"
+  ]
+ },
+ {
+  "id": "camera",
+  "title": "Camera",
+  "hook": "Take a box with nothing in it, and poke a hole in it.",
+  "steps": [
+   "a dark box",
+   "a small hole",
+   "a lens",
+   "a plate that light can change",
+   "a shutter"
+  ],
+  "payoff": "Congratulations, you've made a camera. The oldest surviving photo is just the view from a window.",
+  "facts": [
+   "A camera obscura throws an upside-down picture of the outside onto the inside of a dark box. A lens makes it brighter.",
+   "Joseph Niépce took the earliest known photograph in 1826 or 1827, on a coated pewter plate.",
+   "The exposure is often given as about eight hours."
+  ],
+  "avoid": "The exposure time is an estimate: say 'about' or 'reportedly'.",
+  "sources": [
+   "https://hsm.ox.ac.uk/node/348091",
+   "https://engines.egr.uh.edu/episode/124"
+  ]
+ },
+ {
+  "id": "pendulum-clock",
+  "title": "Pendulum clock",
+  "hook": "Take a heavy weight, and let it fall. Very, very slowly.",
+  "steps": [
+   "a weight on a cord",
+   "a drum and gears",
+   "a wheel with pointed teeth",
+   "a rocking lever that stops it",
+   "a pendulum",
+   "two hands and a dial"
+  ],
+  "payoff": "Congratulations, you've made a clock. The tick is the sound of it stopping itself.",
+  "facts": [
+   "The falling weight powers the gears. The escapement locks and unlocks them so they move at a fixed rate, and that makes the tick-tock.",
+   "A pendulum of a given length takes the same time for every small swing.",
+   "Christiaan Huygens made the first pendulum clock in the 1650s."
+  ],
+  "sources": [
+   "https://explainthatstuff.com/how-pendulum-clocks-work.html",
+   "https://www.metmuseum.org/essays/european-clocks-in-the-seventeenth-and-eighteenth-century"
   ]
  }
 ]

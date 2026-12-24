@@ -221,14 +221,34 @@
   "title": "The spy with 27 imaginary friends",
   "hook": "One man invented 27 fake spies, and got a medal from both sides of the war.",
   "facts": [
-   "Juan Pujol García, code name Garbo, told the Germans he was spying in Britain while he was really in Lisbon.",
-   "He invented 27 sub-agents, each with a life story.",
-   "On 9 June 1944 he told Germany the Normandy landings were a trick and the real attack was coming at Calais. Germany kept large forces there.",
+   "Juan Pujol García, code name Garbo, offered to spy for Britain three times in 1941 and was turned away.",
+   "He told the Germans he was spying in Britain while he was really in Lisbon. Britain then took him on.",
+   "By 1944 he and his handler had invented 27 sub-agents, each with a life story.",
+   "On 9 June 1944 he told Germany the Normandy landings were a trick and the real attack was coming at Calais. Germany kept forces there through July and August.",
    "Germany awarded him the Iron Cross in July 1944; Britain gave him an MBE that December."
   ],
   "sources": [
    "https://www.mi5.gov.uk/agent-garbo",
    "https://www.nationalww2museum.org/war/articles/d-day-spies"
+  ],
+  "avoid": "The 27 agents were invented with his handler Tomás Harris, not alone.",
+  "yt_title": "The spy with 27 imaginary friends 🕵️ #shorts",
+  "set": "old_town",
+  "extras": 24,
+  "characters": [
+   {"id": "garbo", "shirt": "#6b5a44", "pants": "#3a3128", "hair": "#1f1712", "hat": "none", "facing": "away"}
+  ],
+  "script": [
+   {"line": "This spy had 27 agents working for him. None of them existed.", "highlight": "None", "camera": "prop", "show": "spies", "sfx": "sting"},
+   {"line": "Juan Pujol wanted to spy for Britain. They said no. Three times.", "highlight": "Three", "camera": "face", "actions": [{"char": "garbo", "action": "idle"}]},
+   {"line": "So he went to the Germans, and said, I'll spy on Britain for you.", "highlight": "Germans", "camera": "closeup", "actions": [{"char": "garbo", "action": "talk"}]},
+   {"line": "They sent him to London. He went to Lisbon instead.", "highlight": "Lisbon", "camera": "behind", "actions": [{"char": "garbo", "action": "walk_forward"}], "crowd": "walk"},
+   {"line": "And from there, he just made up his reports.", "highlight": "made", "camera": "prop", "show": "spy_desk", "sfx": "whoosh"},
+   {"line": "Britain finally noticed, and hired him.", "highlight": "hired", "camera": "face", "actions": [{"char": "garbo", "action": "idle"}]},
+   {"line": "Together they invented 27 fake agents, each with a whole life story.", "highlight": "27", "camera": "prop", "show": "spies"},
+   {"line": "Then came D-Day. He told Germany, Normandy is a trick. The real attack is coming somewhere else.", "highlight": "trick", "camera": "prop", "show": "spy_desk", "sfx": "boom", "shake": true},
+   {"line": "They believed him, and kept their troops waiting in the wrong place.", "highlight": "wrong", "camera": "crowd", "crowd": "still", "sfx": "rumble"},
+   {"line": "Germany gave him a medal. Months later, so did Britain.", "highlight": "medal", "camera": "prop", "show": "medals", "sfx": "sting"}
   ]
  },
  {
@@ -377,16 +397,37 @@
   "title": "The man who sold the Eiffel Tower",
   "hook": "In 1925, a con man sold the Eiffel Tower for scrap. Then he tried it again.",
   "facts": [
-   "Victor Lustig posed as a French official and invited scrap dealers to the Hôtel de Crillon, saying the tower had to come down.",
-   "He is said to have pulled it off more than once.",
+   "Victor Lustig posed as a French official in 1925 and invited scrap dealers to the Hôtel de Crillon, saying the tower had to come down.",
+   "The Eiffel Tower's own site names the buyer as André Poisson, who thought he was getting about 7,300 tons of iron.",
+   "Poisson was too embarrassed to press charges. Lustig later tried to sell the tower again, with less luck.",
    "He also sold a box that he claimed could copy banknotes.",
    "He was arrested in 1935, escaped, and was caught again within a month.",
    "Nobody knows who he really was. His death certificate says apprentice salesman."
   ],
-  "avoid": "The second sale rests on unnamed sources: say 'reportedly'.",
+  "avoid": "The sale rests on a memoir and unnamed sources: say 'reportedly' or 'the story goes'.",
   "sources": [
    "https://www.smithsonianmag.com/history/man-who-sold-eiffel-tower-twice-180958370/",
    "https://www.toureiffel.paris/en/news/history-and-culture/who-sold-eiffel-tower"
+  ],
+  "yt_title": "He sold the Eiffel Tower. Then he tried again 🗼 #shorts",
+  "set": "old_town",
+  "extras": 30,
+  "characters": [
+   {"id": "lustig", "shirt": "#22252a", "pants": "#22252a", "hair": "#2a1d14", "hat": "tophat", "facing": "away"},
+   {"id": "dealer", "shirt": "#7a5a34", "pants": "#3a2f24", "hair": "#8a5a2a", "hat": "cap", "facing": "away"}
+  ],
+  "script": [
+   {"line": "In 1925, a man sold the Eiffel Tower. It was not his.", "highlight": "Tower", "camera": "prop", "show": "tower", "sfx": "sting"},
+   {"line": "His name was Victor Lustig, and he was a professional liar.", "highlight": "liar", "camera": "face", "actions": [{"char": "lustig", "action": "idle"}]},
+   {"line": "He made fake government letters, and sent them to scrap metal dealers.", "highlight": "fake", "camera": "prop", "show": "letter", "sfx": "whoosh"},
+   {"line": "The tower costs too much, he said. We're tearing it down.", "highlight": "down", "camera": "closeup", "actions": [{"char": "lustig", "action": "talk"}]},
+   {"line": "Seven thousand tons of iron, for the highest bidder.", "highlight": "iron", "camera": "prop", "show": "scrap", "sfx": "boom", "shake": true},
+   {"line": "One dealer reportedly believed all of it, and paid.", "highlight": "paid", "camera": "face", "actions": [{"char": "dealer", "action": "talk"}], "focus": "dealer"},
+   {"line": "Lustig took the money, and vanished.", "highlight": "vanished", "camera": "behind", "actions": [{"char": "lustig", "action": "walk_forward"}], "crowd": "walk"},
+   {"line": "The dealer was so embarrassed, he never pressed charges.", "highlight": "embarrassed", "camera": "closeup", "actions": [{"char": "dealer", "action": "facepalm"}], "focus": "dealer"},
+   {"line": "So the story goes, Lustig came back, and tried to sell it again.", "highlight": "again", "camera": "prop", "show": "tower", "sfx": "sting"},
+   {"line": "He was finally caught in America, in 1935. For printing fake money.", "highlight": "money", "camera": "prop", "show": "banknote"},
+   {"line": "And to this day, nobody knows his real name.", "highlight": "nobody", "camera": "crowd", "crowd": "turn", "sfx": "rumble"}
   ]
  },
  {
@@ -403,6 +444,26 @@
   "sources": [
    "https://en.wikipedia.org/wiki/Kentucky_meat_shower",
    "https://www.scientificamerican.com/article/the-great-kentucky-meat-shower-mystery-unwound-by-projectile-vulture-vomit/"
+  ],
+  "yt_title": "The day it rained MEAT 🥩 #shorts",
+  "set": "woods",
+  "extras": 0,
+  "characters": [
+   {"id": "crouch", "shirt": "#8fa9c9", "pants": "#6f86a3", "hair": "#7a4b2a", "hat": "none", "facing": "away"},
+   {"id": "neighbour", "shirt": "#a3482b", "pants": "#3a3f4a", "hair": "#3a2a1a", "hat": "none", "facing": "away"}
+  ],
+  "avoid": "Nobody saw the vultures do it: say 'best explanation', not proof.",
+  "script": [
+   {"line": "In 1876, it rained meat in Kentucky.", "highlight": "meat", "camera": "prop", "show": "meat", "sfx": "sting"},
+   {"line": "Mrs Crouch was outside her house, making soap.", "highlight": "soap", "camera": "face", "actions": [{"char": "crouch", "action": "idle"}]},
+   {"line": "The sky was clear. Then chunks of raw meat started falling.", "highlight": "falling", "camera": "prop", "show": "meat", "sfx": "boom", "shake": true},
+   {"line": "It went on for several minutes, over an area the size of a football field.", "highlight": "minutes", "camera": "establishing"},
+   {"line": "So what do you do with mystery sky meat?", "highlight": "mystery", "camera": "closeup", "actions": [{"char": "neighbour", "action": "talk"}], "focus": "neighbour"},
+   {"line": "Two men ate it.", "highlight": "ate", "camera": "prop", "show": "plate", "sfx": "whoosh"},
+   {"line": "They said it was lamb. Or maybe deer.", "highlight": "lamb", "camera": "face", "actions": [{"char": "neighbour", "action": "talk"}], "focus": "neighbour"},
+   {"line": "Scientists looked at the pieces, and found muscle, and lung.", "highlight": "lung", "camera": "prop", "show": "plate"},
+   {"line": "The best explanation? Vultures. When they get scared, they throw up.", "highlight": "Vultures", "camera": "prop", "show": "vultures", "sfx": "sting"},
+   {"line": "So those two men probably ate vulture vomit.", "highlight": "vomit", "camera": "closeup", "actions": [{"char": "neighbour", "action": "facepalm"}], "focus": "neighbour", "sfx": "boom"}
   ]
  },
  {
@@ -514,6 +575,106 @@
   "sources": [
    "https://newenglandhistoricalsociety.com/timothy-dexter-ridiculous-millionaire-sold-coals-newcastle/",
    "https://www.amusingplanet.com/2025/05/timothy-dexters-curious-business.html"
+  ]
+ },
+ {
+  "id": "soldier-bear",
+  "title": "The bear who joined the army",
+  "hook": "The Polish army once had a soldier who was a bear.",
+  "facts": [
+   "Polish soldiers bought an orphaned bear cub in Iran in April 1942 and named him Wojtek.",
+   "Pets and mascots were not allowed on the British transport ship to Italy, so he was enlisted as a private.",
+   "At Monte Cassino in 1944 he reportedly carried crates of artillery shells.",
+   "A bear carrying a shell became the emblem of his unit, the 22nd Artillery Supply Company. He was promoted to corporal.",
+   "He lived at Edinburgh Zoo from November 1947 until he died in December 1963."
+  ],
+  "avoid": "The crate carrying is disputed: say 'reportedly'. He may have eaten cigarettes but probably never smoked, so leave that out.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Wojtek_(bear)",
+   "https://www.snopes.com/articles/464800/wojtek-the-bear-wwii-polish-soldier/"
+  ],
+  "yt_title": "This bear was a real soldier 🐻 #shorts",
+  "set": "outback",
+  "extras": 18,
+  "characters": [
+   {"id": "soldier", "shirt": "#a08a55", "pants": "#8a7648", "hair": "#3a2a1a", "hat": "cap", "facing": "away"}
+  ],
+  "script": [
+   {"line": "The Polish army once had a soldier, who was a bear.", "highlight": "bear", "camera": "prop", "show": "bear", "sfx": "sting"},
+   {"line": "In 1942, Polish soldiers in Iran found a boy with an orphaned cub.", "highlight": "cub", "camera": "prop", "show": "cub"},
+   {"line": "They bought him, and named him Wojtek.", "highlight": "Wojtek", "camera": "face", "actions": [{"char": "soldier", "action": "talk"}]},
+   {"line": "He grew up with them, and thought he was one of them.", "highlight": "grew", "camera": "prop", "show": "bear_friends"},
+   {"line": "Then they had to sail to Italy, to fight.", "highlight": "Italy", "camera": "prop", "show": "warship", "sfx": "whoosh"},
+   {"line": "One problem. No pets allowed on the ship.", "highlight": "problem", "camera": "prop", "show": "no_pets", "sfx": "boom"},
+   {"line": "So they made him a soldier. Officially. Private Wojtek.", "highlight": "Officially", "camera": "prop", "show": "bear", "sfx": "sting"},
+   {"line": "At the battle of Monte Cassino, he reportedly carried crates of ammunition.", "highlight": "ammunition", "camera": "prop", "show": "bear_crate", "sfx": "rumble", "shake": true},
+   {"line": "His unit put him on their badge. And he was promoted to corporal.", "highlight": "promoted", "camera": "closeup", "actions": [{"char": "soldier", "action": "cheer"}], "crowd": "murmur"},
+   {"line": "After the war, he retired to Edinburgh Zoo, and lived there for sixteen years.", "highlight": "retired", "camera": "prop", "show": "bear_friends"}
+  ]
+ },
+ {
+  "id": "bar-pilot",
+  "title": "The man who parked a plane outside a bar",
+  "hook": "In 1956, a man left a New York bar and came back in a plane.",
+  "facts": [
+   "On 30 September 1956 Thomas Fitzpatrick flew a small plane from Teterboro, New Jersey, and landed it on St. Nicholas Avenue in Manhattan after drinking.",
+   "The owner did not press charges and he was fined 100 dollars.",
+   "On 4 October 1958 he did it again, on Amsterdam Avenue, because someone in a bar did not believe the first story.",
+   "The second time he got six months in jail."
+  ],
+  "avoid": "The 15-minute bet is hearsay: say 'the story goes'. Do not make drink-flying look clever.",
+  "sources": [
+   "https://www.snopes.com/fact-check/man-lands-plane-on-nyc-street/",
+   "https://en.wikipedia.org/wiki/Thomas_Fitzpatrick_(pilot)"
+  ]
+ },
+ {
+  "id": "diamond-shoe",
+  "title": "The diamond in the old shoe",
+  "hook": "One of the biggest diamonds in the world was hidden in an old shoe, and then used as a paperweight.",
+  "facts": [
+   "The Jacob Diamond weighs about 184 carats. Mahbub Ali Khan, the sixth Nizam of Hyderabad, got it after a court case.",
+   "He wrapped it in cloth and left it in an old shoe.",
+   "His son Osman Ali Khan found it years later and reportedly used it as a paperweight.",
+   "The Government of India bought it in 1995 with the rest of the Nizam's jewels."
+  ],
+  "avoid": "Sources give 184.5 and 184.75 carats: say 'about 184'.",
+  "sources": [
+   "https://livehistoryindia.com/story/cover-story/diamond-in-a-shoe-the-jacob-diamond",
+   "https://en.wikipedia.org/wiki/Jacob_Diamond"
+  ]
+ },
+ {
+  "id": "pizza-funeral",
+  "title": "The funeral for 30,000 pizzas",
+  "hook": "In 1973, a man in Michigan held a funeral for 30,000 pizzas. The governor gave a speech.",
+  "facts": [
+   "Mario Fabbrini recalled his frozen mushroom pizzas after cans from his mushroom supplier tested positive for botulism bacteria.",
+   "Lab mice that were fed the pizza died.",
+   "On 5 March 1973 an estimated 30,000 pizzas were buried on a farm in Ossineke. Governor William Milliken spoke.",
+   "The mushrooms were later found to be fine. The mice had apparently died of something else."
+  ],
+  "avoid": "Counts differ from 29,000 to 44,000: say 'about 30,000'.",
+  "sources": [
+   "https://atlasobscura.com/articles/michigan-pizza-funeral",
+   "https://en.wikipedia.org/wiki/Great_Michigan_Pizza_Funeral"
+  ]
+ },
+ {
+  "id": "vienna-1913",
+  "title": "Five neighbours in Vienna",
+  "hook": "In January 1913, Hitler, Stalin, Trotsky, Tito and Freud were all living in or near the same city.",
+  "facts": [
+   "Stalin arrived in Vienna in January 1913 on a false passport and stayed about a month.",
+   "Trotsky was editing a newspaper there and met him.",
+   "Hitler, 24, was living in a men's hostel and selling paintings after the art academy rejected him twice.",
+   "Tito worked at the Daimler factory in Wiener Neustadt, south of the city. Freud had his practice on Berggasse.",
+   "Trotsky and Hitler both went to Café Central. Nobody knows if they met."
+  ],
+  "avoid": "Do not claim that they met, apart from Stalin and Trotsky. Tito worked outside the city.",
+  "sources": [
+   "https://transcend.org/tms/?p=28097",
+   "https://www.timesofisrael.com/a-100-year-anniversary-vienna-isnt-celebrating/"
   ]
  }
 ]

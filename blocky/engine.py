@@ -1512,6 +1512,202 @@ def pr_rice(r):
         box("tie", (0.3, 0.3, 0.14), (x, -0.42, z + 0.4), "#b0905a", r)
 
 
+def pr_tower(r):
+    """The Eiffel Tower."""
+    r = empty("tower", (0, 0, 0), r)
+    r.scale = (0.76,) * 3
+    c = "#7a5236"
+    box("base", (4.4, 4.4, 0.1), (0, 0, 0.05), "#b9b2a2", r)
+    for (z0, w0), (z1, w1) in (((0.1, 1.7), (1.3, 0.95)), ((1.3, 0.95), (2.4, 0.5)), ((2.4, 0.5), (4.4, 0.1))):
+        h, lean = z1 - z0, math.atan2(w0 - w1, z1 - z0)
+        for x in (-1, 1):
+            for y in (-1, 1):
+                box("leg", (0.26 * w0 ** 0.5 + 0.06,) * 2 + (h * 1.08,), (x * (w0 + w1) / 2, y * (w0 + w1) / 2, (z0 + z1) / 2),
+                    c, r, rot=(y * lean, -x * lean, 0))
+        box("deck", (w1 * 2 + 0.4, w1 * 2 + 0.4, 0.14), (0, 0, z1), "#8f6344", r)
+    for y in (-1.33, 1.33):
+        box("arch", (2.3, 0.12, 0.16), (0, y, 0.75), c, r)
+    box("top", (0.09, 0.09, 0.9), (0, 0, 4.8), c, r)
+
+
+def pr_scrap(r):
+    for _ in range(38):
+        a, d = rng.uniform(0, 2 * PI), rng.uniform(0, 1.7)
+        box("beam", (rng.uniform(1.0, 2.2), 0.16, 0.16), (d * math.cos(a), d * math.sin(a), max(0.15, 1.7 - d)
+            * rng.uniform(0.2, 1)),
+            rng.choice(["#7a5236", "#8f6344", "#5e4634", "#a0623c"]), r,
+            rot=(rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), rng.uniform(0, 3)))
+
+
+def pr_letter(r):
+    b = empty("letter", (0, 0, 2.0), r)
+    b.rotation_euler = (-0.1, 0, 0.05)
+    box("page", (2.7, 0.06, 3.5), (0, 0, 0), "#f6f0dd", b)
+    for x, c in ((-0.35, "#2a4fa0"), (0, "white"), (0.35, "#c0272d")):
+        box("flag", (0.35, 0.05, 0.5), (x, -0.05, 1.3), c, b)
+    for i in range(9):
+        box("ln", (2.0 if i % 4 != 3 else 1.1, 0.04, 0.07), (0 if i % 4 != 3 else -0.45, -0.05, 0.75 - i * 0.2), "#7d786c", b)
+    cyl("seal", 0.36, 0.1, (0.75, -0.05, -1.25), "#a3182b", b, rot=(PI / 2, 0, 0))
+
+
+def pr_meat(r):
+    """Chunks of meat, on the ground and still falling."""
+    for i in range(46):
+        w = rng.uniform(0.2, 0.42)
+        z = 0.12 if i < 24 else rng.uniform(0.8, 4.6)
+        o = empty("chunk", (rng.uniform(-2.4, 2.4), rng.uniform(-1.6, 3.0), z), r)
+        o.rotation_euler = (0, 0, 0) if i < 24 else [rng.uniform(0, 3) for _ in range(3)]
+        box("meat", (w * 1.3, w, 0.18), (0, 0, 0), rng.choice(["#b5383a", "#c9504a", "#9c2c30"]), o, rough=0.4)
+        box("fat", (w * 1.32, w * 0.25, 0.19), (0, 0, 0), "#f2d9cc", o)
+
+
+def pr_plate(r):
+    table(r)
+    cyl("plate", 0.95, 0.08, (0, 0, 1.36), "white", r)
+    for x, a in ((-0.3, 0.3), (0.3, -0.4)):
+        box("meat", (0.55, 0.42, 0.2), (x, 0, 1.5), "#a8402f", r, rot=(0, 0, a))
+        box("fat", (0.56, 0.1, 0.21), (x, 0, 1.5), "#f2d9cc", r, rot=(0, 0, a))
+    box("fork", (0.08, 0.9, 0.04), (-1.1, -0.1, 1.34), "#c3cad3", r, rough=0.2)
+    box("knife", (0.1, 0.9, 0.04), (1.1, -0.1, 1.34), "#c3cad3", r, rough=0.2)
+
+
+def vulture(root, loc, facing=0.0, scale=1.0):
+    r = empty("vulture", loc, root)
+    r.rotation_euler = (0, 0, facing)
+    r.scale = (scale,) * 3
+    box("body", (0.7, 1.4, 0.6), (0, 0, 0), "#2a2522", r)
+    for x in (-1, 1):
+        box("wing", (1.5, 0.8, 0.1), (x * 0.95, 0.05, 0.25), "#2a2522", r, rot=(0, -x * 0.3, 0))
+        box("tip", (0.8, 0.55, 0.08), (x * 1.95, 0.12, 0.42), "#4a423c", r)
+        box("eye", (0.04, 0.09, 0.09), (x * 0.17, -1.12, 0.12), "#ffd23a", r, emit=0.4)
+    box("tail", (0.6, 0.6, 0.08), (0, 0.9, 0), "#4a423c", r)
+    box("ruff", (0.5, 0.25, 0.45), (0, -0.75, 0.05), "#e6ded0", r)
+    box("head", (0.32, 0.5, 0.32), (0, -1.05, 0.05), "#d0625a", r)
+    box("beak", (0.14, 0.3, 0.14), (0, -1.4, -0.03), "#e9d9b0", r)
+
+
+def pr_vultures(r):
+    for x, y, z, a in ((0, 0, 2.2, 0.3), (-1.5, 2.2, 3.0, -0.4), (1.6, 2.6, 2.7, 0.6)):
+        vulture(r, (x, y, z), a, 0.75)
+    for i in range(7):  # what they brought up
+        box("meat", (0.26, 0.2, 0.16), (0.35 + rng.uniform(-0.2, 0.2), -1.05 + rng.uniform(-0.2, 0.2), 1.85 - i * 0.26), "#b5383a",
+            r, rot=(i, i * 0.7, 0))
+
+
+def pr_spies(r):
+    """27 people who are not there: grey, without faces."""
+    for i in range(27):
+        q = empty("nobody", ((i % 9 - 4) * 0.47, (i // 9) * 1.0, (i // 9) * 0.85), r)
+        q.scale = (0.3,) * 3
+        c = "#9fb0c2" if i % 2 else "#8496aa"
+        box("pl", (0.95, 0.46, 0.95), (0, 0, 0.475), c, q)
+        box("pb", (1.6, 0.5, 1.0), (0, 0, 1.45), c, q)
+        box("ph", (0.8, 0.76, 0.78), (0, 0, 2.35), c, q)
+        cyl("hat", 0.42, 0.36, (0, 0, 2.95), "#5c6b7c", q)
+        cyl("brim", 0.66, 0.06, (0, 0, 2.78), "#5c6b7c", q)
+        o = sign("?", (0, -0.42, 2.35), (PI / 2, 0, 0), 0.7, "#ffd23a")
+        o.parent = q
+
+
+def pr_spy_desk(r):
+    table(r, 3.4)
+    box("guide", (0.9, 1.1, 0.14), (-1.0, -0.05, 1.38), "#a3182b", r, rot=(0, 0, 0.2))
+    o = sign("BRITAIN", (-1.0, -0.05, 1.47), (0, 0, 0.2), 0.19, "white")
+    o.parent = r
+    box("paper", (0.7, 0.9, 0.03), (0.1, -0.15, 1.33), "white", r, rot=(0, 0, -0.15))
+    for i in range(5):
+        box("ln", (0.5, 0.05, 0.02), (0.1, 0.15 - i * 0.14, 1.355), "#7d786c", r, rot=(0, 0, -0.15))
+    box("pen", (0.06, 0.6, 0.06), (0.55, -0.2, 1.36), "#22252a", r, rot=(0, 0, -0.5))
+    box("radio", (1.0, 0.6, 0.8), (1.1, 0.25, 1.72), "#5a4632", r)
+    box("dial", (0.7, 0.04, 0.25), (1.1, -0.07, 1.9), "#ffe6a8", r, emit=1.0)
+    for x in (0.85, 1.35):
+        cyl("knob", 0.09, 0.08, (x, -0.09, 1.52), "#d9c39a", r, rot=(PI / 2, 0, 0))
+
+
+def pr_medals(r):
+    """One from each side."""
+    for x, ribbon, c, t in ((-1.05, "#22252a", "#33373d", "GERMANY"), (1.05, "#c9788f", "#e3e6ea", "BRITAIN")):
+        box("ribbon", (0.62, 0.08, 1.3), (x, 0, 3.0), ribbon, r)
+        box("stripe", (0.16, 0.1, 1.3), (x, 0, 3.0), "white" if x < 0 else "#9aa4ad", r)
+        for a in (0, PI / 2):
+            box("cross", (1.5, 0.14, 0.42), (x, 0, 1.75), "#dfe3e8", r, rot=(0, a, 0), rough=0.25)
+            box("cross", (1.36, 0.18, 0.3), (x, 0, 1.75), c, r, rot=(0, a, 0), rough=0.3)
+        o = sign(t, (x, -0.1, 0.6), (PI / 2, 0, 0), 0.4, "#ffd23a")
+        o.parent = r
+
+
+def bear(root, loc, facing=0.0, scale=1.0, carry=False, cap=False):
+    """A brown bear standing up."""
+    r = empty("bear", loc, root)
+    r.rotation_euler = (0, 0, facing)
+    r.scale = (scale,) * 3
+    fur, dark, tan = "#7a4f2e", "#5e3b22", "#c49a68"
+    for x in (-0.42, 0.42):
+        box("leg", (0.62, 0.7, 0.9), (x, 0, 0.45), dark, r)
+        box("foot", (0.62, 0.9, 0.22), (x, -0.18, 0.11), dark, r)
+        box("ear", (0.28, 0.16, 0.28), (x, 0.02, 3.62), dark, r)
+        box("eye", (0.13, 0.03, 0.16), (x * 0.55, -0.57, 3.12), "black", r)
+        if carry:
+            box("arm", (0.42, 1.3, 0.46), (x * 1.95, -0.6, 1.75), dark, r)
+        else:
+            box("arm", (0.42, 0.5, 1.3), (x * 2.1, -0.05, 1.7), dark, r, rot=(0, -x * 0.5, 0))
+    box("body", (1.5, 1.1, 1.7), (0, 0, 1.65), fur, r, grunge=0.3)
+    box("belly", (1.0, 0.06, 1.2), (0, -0.56, 1.55), tan, r)
+    box("head", (1.15, 1.05, 1.0), (0, -0.05, 3.0), fur, r)
+    box("snout", (0.56, 0.4, 0.4), (0, -0.7, 2.82), tan, r)
+    box("nose", (0.24, 0.1, 0.16), (0, -0.92, 2.94), "black", r)
+    if carry:
+        box("crate", (1.5, 0.8, 0.75), (0, -1.15, 1.8), "#6f7a4a", r)
+        o = sign("AMMO", (0, -1.57, 1.8), (PI / 2, 0, 0), 0.36, "white")
+        o.parent = r
+    if cap:
+        box("cap", (0.95, 0.8, 0.26), (0, 0, 3.6), "#8a7648", r)
+        box("badge", (0.2, 0.05, 0.2), (0, -0.41, 3.62), "white", r)
+    return r
+
+
+def pr_cub(r):
+    box("sack", (1.7, 1.3, 0.6), (0, 0.1, 0.3), "#c9a86a", r, grunge=0.4)
+    bear(r, (0, 0, 0.45), 0.2, 0.55)
+
+
+def pr_bear(r):
+    bear(r, (0, 0, 0), 0.2, 1.05, cap=True)
+
+
+def pr_bear_crate(r):
+    bear(r, (0, 0.3, 0), 0.35, 1.05, carry=True, cap=True)
+    for x, y, z in ((-2.0, 1.3, 0), (-2.0, 1.3, 0.75), (2.1, 1.6, 0)):
+        box("crate", (1.4, 0.8, 0.72), (x, y, z + 0.37), "#6f7a4a", r)
+
+
+def pr_bear_friends(r):
+    bear(r, (0, 0.2, 0), 0, 1.0, cap=True)
+    for x in (-1.75, 1.75):
+        person(r, (x, 0.3, 0), "#a08a55", -x * 0.12, 0.95, "skin_light", "#8a7648", hat="#8a7648")
+
+
+def pr_warship(r):
+    r = empty("warship", (0, 0, 0), r)
+    r.scale = (0.72,) * 3
+    box("sea", (9, 5, 0.3), (0, 0, 0.15), "#2f7fa8", r, rough=0.2)
+    box("hull", (4.4, 1.3, 0.9), (0, 0, 0.7), "#6f7a84", r)
+    box("bow", (0.92, 0.92, 0.9), (2.2, 0, 0.7), "#6f7a84", r, rot=(0, 0, PI / 4))
+    box("deck", (2.2, 1.0, 0.7), (-0.2, 0, 1.5), "#9aa4ad", r)
+    box("bridge", (0.9, 0.9, 0.7), (0.4, 0, 2.2), "#b8c0c7", r)
+    for x in (-0.9, -0.3):
+        cyl("funnel", 0.22, 1.1, (x, 0, 2.3), "#a3182b", r)
+
+
+def pr_no_pets(r):
+    box("post", (0.16, 0.16, 2.2), (0, 0.05, 1.1), "#6b4326", r)
+    box("board", (3.2, 0.12, 1.7), (0, 0, 2.7), "#a3182b", r)
+    box("in", (3.0, 0.14, 1.5), (0, 0, 2.7), "white", r)
+    for t, z in (("NO PETS", 2.95), ("ON BOARD", 2.4)):
+        o = sign(t, (0, -0.1, z), (PI / 2, 0, 0), 0.5, "#a3182b")
+        o.parent = r
+
+
 PROPS = {k[3:]: v for k, v in list(globals().items()) if k.startswith("pr_")}
 PROPS["robot_open"] = lambda r: pr_robot(r, True)
 PROP_ROOTS = {}
