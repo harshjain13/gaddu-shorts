@@ -627,8 +627,134 @@ def pencil():
         cyl(0.062, 0.18, (-2.43, y * 1.7, 1.115), "#2a2c30", rot=(0, -PI / 2, 0), r2=0.005)
 
 
+def microwave():
+    step(0)
+    cyl(0.42, 1.0, (1.55, 0.2, 1.7), COPPER, metal=0.8, rough=0.3)
+    for i in range(6):
+        box((1.15, 1.0, 0.05), (1.55, 0.2, 1.3 + i * 0.16), STEEL, metal=0.8, rough=0.25, bevel=0.01)
+    cyl(0.17, 0.5, (1.55, 0.2, 2.4), WHITE, rough=0.3)
+    cyl(0.2, 0.14, (1.55, 0.2, 2.62), RED)
+    step(1)
+    box((4.7, 2.4, 0.12), (0, 0.2, 0.3), "#dfe3e8", metal=0.4, rough=0.35)
+    box((4.7, 2.4, 0.12), (0, 0.2, 3.1), "#dfe3e8", metal=0.4, rough=0.35)
+    box((4.7, 0.12, 2.8), (0, 1.4, 1.7), "#c9ced5", metal=0.4, rough=0.35)
+    for x in (-2.3, 0.85, 2.3):
+        box((0.12, 2.4, 2.8), (x, 0.2, 1.7), "#dfe3e8", metal=0.4, rough=0.35)
+    for x in (-1.9, 1.9):
+        cyl(0.16, 0.24, (x, -0.6, 0.12), DARK)
+    plate = group((-0.72, 0.1, 0.55))
+    step(2, (0, -4, 0))
+    cyl(1.05, 0.08, (0, 0, 0), "#bfe6ff", plate, alpha=0.6, rough=0.1)
+    ring(1.05, 0.05, (0, 0, 0.03), "#bfe6ff", plate, rough=0.1)
+    step(3, (0, -4, 0))
+    cyl(0.85, 0.12, (0, 0, 0.12), "#d79a4b", plate, rough=0.8, bevel=0.03)
+    cyl(0.74, 0.06, (0, 0, 0.2), "#ffcf4a", plate, rough=0.5)
+    for i in range(7):
+        a = 2 * PI * i / 6
+        cyl(0.14, 0.04, (0.48 * math.cos(a) * (i < 6), 0.48 * math.sin(a) * (i < 6), 0.24), "#c0392b", plate, rough=0.5)
+    spin(plate, "z", 0.25, 3)
+    step(4, (-4, 0, 0))
+    for x, w in ((-2.2, 0.3), (0.72, 0.3)):
+        box((w, 0.12, 2.9), (x, -1.08, 1.7), DARK, rough=0.3)
+    for z in (0.38, 3.02):
+        box((3.1, 0.12, 0.28), (-0.74, -1.08, z), DARK, rough=0.3)
+    for i in range(15):
+        box((0.025, 0.03, 2.4), (-1.95 + i * 0.173, -1.06, 1.7), DARK, bevel=0)
+    for i in range(14):
+        box((2.7, 0.03, 0.025), (-0.74, -1.06, 0.6 + i * 0.17), DARK, bevel=0)
+    cyl(0.07, 1.8, (0.72, -1.32, 1.7), STEEL, metal=0.8, rough=0.2)
+    step(5, (0, -3, 0))
+    box((1.38, 0.1, 2.9), (1.62, -1.08, 1.7), DARK, rough=0.3)
+    box((1.05, 0.04, 0.42), (1.62, -1.15, 2.72), "#0f2a1c", bevel=0)
+    text("0:30", 0.36, (1.62, -1.19, 2.72), "#5dff9b")
+    for i in range(9):
+        box((0.27, 0.06, 0.27), (1.27 + (i % 3) * 0.35, -1.15, 2.1 - (i // 3) * 0.36), "#d9dee4")
+    box((1.0, 0.06, 0.32), (1.62, -1.15, 0.85), GREEN)
+
+
+def toilet():
+    step(0)
+    pipe = [(0, 0, 1.75), (0, 0, 1.0)]
+    pipe += [(0.42 - 0.42 * math.cos(a * PI / 8), 0, 1.0 - 0.42 * math.sin(a * PI / 8)) for a in range(1, 9)]
+    pipe += [(1.26 - 0.42 * math.cos(a * PI / 8), 0, 1.15 + 0.42 * math.sin(a * PI / 8)) for a in range(0, 9)]
+    pipe += [(1.68, 0, 0.05)]
+    wire(pipe, 0.26, "#f3f7fa", alpha=0.55, rough=0.08)
+    step(1)
+    wire([p for p in pipe[1:11] if p[2] <= 1.0], 0.21, "#1f8fe0", rough=0.1)
+    step(2)
+    dish(0.45, 1.25, 1.1, (0, 0, 2.25), WHITE, rough=0.15)
+    cyl(0.95, 0.06, (0, 0, 2.38), "#7cc8f2", rough=0.05)
+    ring(1.2, 0.15, (0, 0, 2.85), WOOD, rough=0.4)
+    step(3)
+    box((3.4, 0.16, 5.4), (0.4, 1.75, 2.7), "#7fb7b0", rough=0.8)
+    for z in range(1, 6):
+        box((3.4, 0.02, 0.03), (0.4, 1.66, z * 0.95), "#e8f4f2", bevel=0)
+    box((2.0, 0.9, 1.1), (0, 1.15, 4.6), WHITE, bevel=0.08, rough=0.2)
+    wire([(0, 1.2, 4.1), (0, 1.2, 3.3), (0, 0.95, 2.95), (0, 0.8, 2.75)], 0.13, GOLD, metal=0.8, rough=0.25)
+    step(4)
+    rod((0.6, 1.0, 5.25), (1.5, 0.75, 5.25), 0.05, DARK)
+    chain = group((1.5, 0.75, 5.2))
+    for i in range(13):
+        ring(0.075, 0.022, (0, 0, -0.12 - i * 0.14), GOLD, chain, "y" if i % 2 else "x", metal=0.8, rough=0.25)
+    cyl(0.1, 0.42, (0, 0, -2.15), RED, chain, rough=0.3)
+    step(5, (0, 0, 0))
+    shake(chain, 2, 0.2, 1.6, 5)
+    for i in range(16):
+        a = 2 * PI * i / 16
+        d = ball(0.1, (0.85 * math.cos(a), 0.85 * math.sin(a), 2.6), "#4fb4f0", rough=0.05)
+        shake(d, 2, 0.16, 0.5 + 0.02 * i, 5)
+
+
+def bubble_wrap():
+    film, curtain = "#cfeaff", "#ff8fbb"
+    step(0)
+    box((3.6, 3.6, 0.05), (0, 0, 0.3), curtain, alpha=0.75, rough=0.1, bevel=0)
+    for i in range(7):
+        ring(0.1, 0.025, (-1.5 + i * 0.5, 1.72, 0.34), STEEL, metal=0.8, rough=0.2)
+    step(1)
+    box((3.6, 3.6, 0.05), (0, 0, 0.42), curtain, alpha=0.6, rough=0.1, bevel=0)
+    step(2, (-4, 0, 1))
+    roller = group((0, 0, 1.0))
+    cyl(0.5, 3.8, (0, 0, 0), "#ff6a3d", roller, "y", emit=0.5, rough=0.4)
+    cyl(0.12, 4.6, (0, 0, 0), DARK, roller, "y")
+    f = frame_of(2) + 12
+    end = max(frame_of(3), f + 14)
+    for x, k in ((-1.7, f), (1.7, end)):
+        roller.location[0] = x
+        roller.keyframe_insert("location", frame=k)
+    roller.keyframe_insert("scale", frame=end + 1)
+    roller.scale = (0, 0, 0)
+    roller.keyframe_insert("scale", frame=end + 5)
+    step(3, (0, 0, 0))
+    for i in range(9):
+        for j in range(9):
+            b = ball(0.19, (-1.6 + i * 0.4, -1.6 + j * 0.4, 0.44), "#e6f6ff", rough=0.05)
+            b.scale[2] = 0.7
+    step(4, (0, 3, 0))
+    box((3.8, 0.14, 3.6), (0, 2.1, 1.9), "#f0c9a0", rough=0.9)
+    for i in range(9):
+        for j in range(8):
+            b = ball(0.17, (-1.6 + i * 0.4, 2.0, 0.6 + j * 0.4), "#e6f6ff", rough=0.05)
+            b.scale[1] = 0.6
+    step(5, (0, 0, 4))
+    box((2.1, 1.5, 1.5), (0, -0.1, 1.45), "#3f6fb5", bevel=0.05, rough=0.4)
+    box((1.9, 0.05, 0.5), (0, -0.87, 1.8), "#dfe3e8", bevel=0.01)
+    for i in range(10):
+        box((0.1, 0.04, 0.1), (-0.8 + i * 0.18, -0.91, 1.88 - 0.17 * (i % 2)), (RED, YELLOW, GREEN)[i % 3], bevel=0, emit=0.8)
+    step(6, (0, 0, 3))
+    box((2.4, 1.8, 1.75), (0, -0.1, 1.45), film, alpha=0.3, rough=0.05, bevel=0.05)
+    for i in range(6):
+        for j in range(5):
+            b = ball(0.16, (-1.0 + i * 0.4, -1.02, 0.7 + j * 0.38), "#e6f6ff", alpha=0.6, rough=0.05)
+            b.scale[1] = 0.6
+        for j in range(4):
+            b = ball(0.16, (-1.0 + i * 0.4, -0.75 + j * 0.42, 2.34), "#e6f6ff", alpha=0.6, rough=0.05)
+            b.scale[2] = 0.6
+
+
 RECIPES = {f.__name__.replace("_", "-"): f for f in (wheelbarrow, flour_mill, power_station, ferris_wheel, electric_motor,
-                                                     loudspeaker, door_lock, ballpoint_pen, battery, pencil)}
+                                                     loudspeaker, door_lock, ballpoint_pen, battery, pencil, microwave, toilet,
+                                                     bubble_wrap)}
 RECIPES[CFG["object"]]()
 
 # ---------------------------------------------------------------- how parts arrive
