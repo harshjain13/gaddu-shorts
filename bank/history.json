@@ -633,15 +633,35 @@
   "title": "The diamond in the old shoe",
   "hook": "One of the biggest diamonds in the world was hidden in an old shoe, and then used as a paperweight.",
   "facts": [
-   "The Jacob Diamond weighs about 184 carats. Mahbub Ali Khan, the sixth Nizam of Hyderabad, got it after a court case.",
-   "He wrapped it in cloth and left it in an old shoe.",
-   "His son Osman Ali Khan found it years later and reportedly used it as a paperweight.",
-   "The Government of India bought it in 1995 with the rest of the Nizam's jewels."
+   "The Jacob Diamond weighs about 184 carats, about double the Koh-i-Noor.",
+   "Mahbub Ali Khan, the sixth Nizam of Hyderabad, agreed to buy it in 1891. It ended in a court case, and he kept the stone.",
+   "He wrapped it in cloth and hid it in an old shoe.",
+   "His son Osman Ali Khan found it years after his death and reportedly used it as a paperweight.",
+   "The Government of India bought it in 1995. It is kept in the Reserve Bank of India's vaults in Mumbai."
   ],
   "avoid": "Sources give 184.5 and 184.75 carats: say 'about 184'.",
   "sources": [
    "https://livehistoryindia.com/story/cover-story/diamond-in-a-shoe-the-jacob-diamond",
    "https://en.wikipedia.org/wiki/Jacob_Diamond"
+  ],
+  "yt_title": "He kept a giant diamond in an old shoe 💎 #shorts",
+  "set": "palace",
+  "extras": 16,
+  "characters": [
+   {"id": "nizam", "shirt": "#c9a227", "pants": "#f4f0e0", "skin": "#a07c66", "hair": "#1b1512", "hat": "crown", "facing": "away"},
+   {"id": "son", "shirt": "#3f6f5a", "pants": "#f4f0e0", "skin": "#a07c66", "hair": "#1b1512", "hat": "none", "facing": "away"}
+  ],
+  "script": [
+   {"line": "One of the biggest diamonds in the world was hidden, in an old shoe.", "highlight": "shoe", "camera": "prop", "show": "shoe", "sfx": "sting"},
+   {"line": "It's called the Jacob Diamond. It's about twice as big as the Koh-i-Noor.", "highlight": "twice", "camera": "prop", "show": "diamond"},
+   {"line": "In 1891, the Nizam of Hyderabad, in India, agreed to buy it.", "highlight": "Nizam", "camera": "face", "actions": [{"char": "nizam", "action": "talk"}]},
+   {"line": "The deal went wrong, and ended in a huge court case.", "highlight": "wrong", "camera": "crowd", "crowd": "murmur", "sfx": "rumble"},
+   {"line": "He got to keep the diamond. But he reportedly thought it was bad luck.", "highlight": "bad", "camera": "closeup", "actions": [{"char": "nizam", "action": "angry"}]},
+   {"line": "So he wrapped it in a cloth, and pushed it into a shoe.", "highlight": "shoe", "camera": "prop", "show": "shoe", "sfx": "whoosh"},
+   {"line": "Years after he died, his son found it.", "highlight": "son", "camera": "face", "actions": [{"char": "son", "action": "shocked"}], "focus": "son", "sfx": "boom"},
+   {"line": "And he reportedly used it as a paperweight.", "highlight": "paperweight", "camera": "prop", "show": "paperweight", "sfx": "sting"},
+   {"line": "In 1995, the Indian government bought it.", "highlight": "government", "camera": "establishing", "crowd": "walk"},
+   {"line": "Now it sits in a bank vault in Mumbai. No shoe.", "highlight": "vault", "camera": "prop", "show": "diamond"}
   ]
  },
  {
@@ -652,12 +672,33 @@
    "Mario Fabbrini recalled his frozen mushroom pizzas after cans from his mushroom supplier tested positive for botulism bacteria.",
    "Lab mice that were fed the pizza died.",
    "On 5 March 1973 an estimated 30,000 pizzas were buried on a farm in Ossineke. Governor William Milliken spoke.",
-   "The mushrooms were later found to be fine. The mice had apparently died of something else."
+   "The mushrooms were later found to be fine. The mice had apparently died of something else.",
+   "Four dump trucks tipped them into a hole 18 feet deep. The wreath was red and white, for sauce and cheese."
   ],
   "avoid": "Counts differ from 29,000 to 44,000: say 'about 30,000'.",
   "sources": [
    "https://atlasobscura.com/articles/michigan-pizza-funeral",
    "https://en.wikipedia.org/wiki/Great_Michigan_Pizza_Funeral"
+  ],
+  "yt_title": "They held a funeral for 30,000 pizzas 🍕 #shorts",
+  "set": "woods",
+  "extras": 0,
+  "characters": [
+   {"id": "mario", "shirt": "#ece6d8", "pants": "#2b2b2b", "hair": "#1f1712", "hat": "none", "facing": "away"},
+   {"id": "governor", "shirt": "#26344d", "pants": "#26344d", "hair": "#6b5a48", "hat": "none", "facing": "away"}
+  ],
+  "script": [
+   {"line": "In 1973, a man in Michigan held a funeral, for about 30,000 pizzas.", "highlight": "funeral", "camera": "prop", "show": "pizza_pile", "sfx": "sting"},
+   {"line": "Mario Fabbrini made frozen pizzas.", "highlight": "frozen", "camera": "face", "actions": [{"char": "mario", "action": "talk"}]},
+   {"line": "Then he found out, his canned mushrooms might be deadly.", "highlight": "deadly", "camera": "prop", "show": "mushroom_can", "sfx": "boom"},
+   {"line": "The pizza was fed to some lab mice. The mice died.", "highlight": "mice", "camera": "prop", "show": "mice", "sfx": "rumble"},
+   {"line": "So he had to call back his mushroom pizzas. Thousands and thousands of them.", "highlight": "Thousands", "camera": "closeup", "actions": [{"char": "mario", "action": "facepalm"}]},
+   {"line": "They dug a hole, eighteen feet deep.", "highlight": "eighteen", "camera": "prop", "show": "pizza_grave"},
+   {"line": "And four dump trucks tipped the pizzas in.", "highlight": "trucks", "camera": "prop", "show": "dump_truck", "sfx": "whoosh", "shake": true},
+   {"line": "Hundreds of people came. The governor gave a speech.", "highlight": "governor", "camera": "face", "actions": [{"char": "governor", "action": "talk"}], "focus": "governor"},
+   {"line": "There were flowers. Red for the sauce, and white for the cheese.", "highlight": "flowers", "camera": "prop", "show": "flowers"},
+   {"line": "Then the final results came in. The mushrooms were fine.", "highlight": "fine", "camera": "closeup", "actions": [{"char": "mario", "action": "shocked"}], "sfx": "boom"},
+   {"line": "The mice had died of something else.", "highlight": "else", "camera": "prop", "show": "mice", "sfx": "sting"}
   ]
  },
  {
@@ -675,6 +716,86 @@
   "sources": [
    "https://transcend.org/tms/?p=28097",
    "https://www.timesofisrael.com/a-100-year-anniversary-vienna-isnt-celebrating/"
+  ]
+ },
+ {
+  "id": "baboon-signalman",
+  "title": "The baboon who worked on the railway",
+  "hook": "In the 1880s, a railway signal in South Africa was operated by a baboon.",
+  "facts": [
+   "Signalman James Wide lost both legs below the knee in a railway accident in 1877.",
+   "In 1881 he saw a baboon called Jack leading oxen at a market and got the owner to part with him.",
+   "Jack pushed Wide's cart and learned to work the signal levers at Uitenhage by responding to train whistles.",
+   "Railway officials investigated, tested him and were satisfied. He worked for nine years, until he died in 1890.",
+   "His skull is in the Albany Museum in Grahamstown."
+  ],
+  "avoid": "The pay (20 cents a day and beer) and 'never made a mistake' are claims: say 'reportedly' or 'they say'.",
+  "sources": [
+   "https://www.thecollector.com/jack-baboon-signalman-railway/",
+   "https://en.wikipedia.org/wiki/Jack_(baboon)"
+  ],
+  "yt_title": "This baboon had a real job on the railway 🚂 #shorts",
+  "set": "outback",
+  "extras": 14,
+  "characters": [
+   {"id": "boss", "shirt": "#22252a", "pants": "#22252a", "hair": "#6b5a48", "hat": "tophat", "facing": "away"}
+  ],
+  "script": [
+   {"line": "This railway signalman was a baboon.", "highlight": "baboon", "camera": "prop", "show": "levers", "sfx": "sting"},
+   {"line": "In the 1880s, James Wide worked the signals at a station in South Africa.", "highlight": "signals", "camera": "establishing", "crowd": "walk"},
+   {"line": "He had lost his legs in an accident, and he needed help getting around.", "highlight": "help", "camera": "prop", "show": "cart"},
+   {"line": "Then at a market, he saw a baboon named Jack, leading a team of oxen.", "highlight": "Jack", "camera": "prop", "show": "baboon", "sfx": "whoosh"},
+   {"line": "So he took Jack home, and Jack learned to push him to work.", "highlight": "push", "camera": "prop", "show": "cart"},
+   {"line": "Then Jack learned to pull the levers, just by listening to the train whistles.", "highlight": "levers", "camera": "prop", "show": "levers"},
+   {"line": "The railway bosses heard about it, and came to test him.", "highlight": "test", "camera": "face", "actions": [{"char": "boss", "action": "talk"}], "crowd": "murmur", "sfx": "rumble"},
+   {"line": "He passed.", "highlight": "passed", "camera": "prop", "show": "text:PASSED", "sfx": "boom", "shake": true},
+   {"line": "He kept the job for nine years. And they say, he never made a single mistake.", "highlight": "never", "camera": "prop", "show": "levers"},
+   {"line": "His pay was reportedly a few coins a day. And some beer.", "highlight": "beer", "camera": "prop", "show": "pay", "sfx": "sting"}
+  ]
+ },
+ {
+  "id": "mailed-children",
+  "title": "The children sent by post",
+  "hook": "In 1913, some American parents posted their baby. It cost 15 cents.",
+  "facts": [
+   "US Parcel Post began on 1 January 1913. Weeks later the Beagles of Ohio paid 15 cents to send their eight-month-old son to his grandmother, a few miles away, insured for 50 dollars.",
+   "On 19 February 1914 May Pierstorff, aged four, was sent about 73 miles by train in Idaho. Her mother's cousin, a railway mail clerk, travelled with her.",
+   "The post office then moved to stop people sending children."
+  ],
+  "avoid": "Children were carried by postal workers their families trusted, not put in sacks. Sources disagree on when the ban came.",
+  "sources": [
+   "https://www.smithsonianmag.com/smart-news/brief-history-children-sent-through-mail-180959372/",
+   "https://www.history.com/articles/mailing-children-post-office"
+  ]
+ },
+ {
+  "id": "spaghetti-tree",
+  "title": "The spaghetti harvest",
+  "hook": "In 1957, the BBC told Britain that spaghetti grows on trees. People believed it.",
+  "facts": [
+   "On 1 April 1957 the BBC programme Panorama showed a three-minute report on a family picking spaghetti in Switzerland.",
+   "It was filmed in Morcote, on Lake Lugano, where locals hung pasta on the trees.",
+   "About eight million people watched, and hundreds called, some asking how to grow their own.",
+   "The BBC is said to have answered: place a sprig of spaghetti in a tin of tomato sauce and hope for the best."
+  ],
+  "sources": [
+   "https://www.swissinfo.ch/eng/business/april-fool-s-day_swiss-spaghetti-hoax-still-tops-the-ratings/43062642",
+   "https://en.wikipedia.org/wiki/Spaghetti-tree_hoax"
+  ]
+ },
+ {
+  "id": "arrested-tree",
+  "title": "The tree that was arrested",
+  "hook": "In 1898, a drunk officer arrested a tree. It is still in chains.",
+  "facts": [
+   "James Squid, a British officer at Landi Kotal, near the Khyber Pass, reportedly thought a banyan tree was moving towards him, and ordered a soldier to arrest it.",
+   "The tree was chained up, and still is. A sign on it says: I am under arrest.",
+   "Local people see it as a symbol of harsh British frontier laws."
+  ],
+  "avoid": "The story comes from local tradition and newspapers: say 'the story goes'.",
+  "sources": [
+   "https://tribune.com.pk/story/489734/entertainment",
+   "https://livehistoryindia.com/story/monuments/gates-and-tree-in-chain"
   ]
  }
 ]

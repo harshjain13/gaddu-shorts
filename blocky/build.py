@@ -252,6 +252,16 @@ def shake(o, i, amp, period, n=None):
         f, k = f + max(1, round(period * FPS / 4)), k + 1
 
 
+def rock(o, axis, amp, period, n):
+    """Swing o from side to side from line n to the end."""
+    i, f, k = "xyz".index(axis), frame_of(n) + 8, 0
+    base = o.rotation_euler[i]
+    while f <= END:
+        o.rotation_euler[i] = base + amp * (0, 1, 0, -1)[k % 4]
+        o.keyframe_insert("rotation_euler", index=i, frame=f)
+        f, k = f + max(1, round(period * FPS / 4)), k + 1
+
+
 def wheel(r, y, parent, width=0.25, spokes=8, rim=DARK, spoke=STEEL, hub=STEEL):
     """A wheel standing up, facing the camera."""
     ring(r, width / 2, (0, y, 0), rim, parent, "y", rough=0.6)
@@ -752,9 +762,154 @@ def bubble_wrap():
             b.scale[2] = 0.6
 
 
+def zipper():
+    n, gap, pitch = 17, 0.75, 0.26
+    rows = []
+    for side in (-1, 1):
+        step(0 if side < 0 else 1, (side * 3, 0, 0))
+        for i in range(n):
+            z = 0.7 + i * pitch + (pitch / 2 if side > 0 else 0)
+            g = group((side * gap, 0, z))
+            box((0.95, 0.08, pitch + 0.02), (side * 0.72, 0.03, 0), BLUE, g, bevel=0, rough=0.9)
+            box((0.42, 0.2, 0.12), (side * 0.1, 0, 0), GOLD, g, bevel=0.03, metal=0.8, rough=0.25)
+            ball(0.1, (-side * 0.06, 0, 0), GOLD, g, metal=0.8, rough=0.25)
+            rows.append((g, side, z))
+    slide = group((0, 0, 0.55))
+    step(2, (0, -3, 0))
+    box((0.95, 0.12, 0.8), (0, -0.2, 0), STEEL, slide, metal=0.8, rough=0.2, bevel=0.05)
+    box((0.95, 0.12, 0.8), (0, 0.24, 0), STEEL, slide, metal=0.8, rough=0.2, bevel=0.05)
+    box((0.22, 0.4, 0.3), (0, 0.02, 0.3), STEEL, slide, metal=0.8, rough=0.2)
+    step(3, (0, -3, 0))
+    ring(0.15, 0.045, (0, -0.36, 0.1), RED, slide, "y", metal=0.3, rough=0.3)
+    box((0.36, 0.08, 1.0), (0, -0.42, -0.5), RED, slide, bevel=0.04, rough=0.3)
+    top = 0.7 + n * pitch
+    f0, f1 = frame_of(4) + 6, max(frame_of(5) - 2, frame_of(4) + 30)
+
+    def travel(a, b, z0, z1):  # the slider runs from z0 to z1 and the teeth follow it
+        for f, z in ((a, z0), (b, z1)):
+            slide.location[2] = z
+            slide.keyframe_insert("location", frame=f)
+        for g, side, z in rows:
+            f = a + (b - a) * (z - z0) / (z1 - z0)
+            shut = z1 > z0
+            for k, x in ((-5, gap if shut else 0.12), (3, 0.12 if shut else gap)):
+                g.location[0] = side * x
+                g.keyframe_insert("location", index=0, frame=f + k)
+
+    travel(f0, f1, 0.55, top)
+    a, k = frame_of(5) + 20, 1
+    while a + 30 < END:  # open and shut until the end
+        travel(a, a + 24, *((top, 0.55) if k % 2 else (0.55, top)))
+        a, k = a + 34, k + 1
+    for g, side, z in rows:
+        g.location[0] = side * gap
+
+
+def pendulum_clock():
+    z, y = 2.75, 0.3
+    step(0)
+    for x in (-1.75, 1.75):
+        box((0.22, 0.5, 5.5), (x, 1.0, 2.8), DWOOD)
+    for h in (0.12, 5.5):
+        box((4.0, 0.9, 0.24), (0, 1.0, h), WOOD)
+    train = group((0, y, z))
+    cyl(0.32, 0.8, (0, 0.2, 0), WOOD, train, "y")
+    for k in range(5):
+        ring(0.33, 0.03, (0, -0.1 + k * 0.13, 0), "#efe3c0", train, "y")
+    load = group((0, 0, 0))
+    x = 1.3  # the cord runs over a pulley, so the weight hangs clear of the pendulum
+    rod((0, y + 0.1, z + 0.33), (x, y + 0.1, z + 0.33), 0.03, "#efe3c0")
+    cyl(0.16, 0.14, (x - 0.02, y + 0.1, z + 0.18), STEEL, axis="y", metal=0.7, rough=0.3)
+    rod((x + 0.14, y + 0.1, z + 0.2), (x + 0.14, y + 0.1, 1.95), 0.03, "#efe3c0", load)
+    cyl(0.33, 0.8, (x + 0.14, y + 0.1, 1.6), DARK, load, metal=0.7, rough=0.3, bevel=0.05)
+    ring(0.1, 0.035, (x + 0.14, y + 0.1, 2.05), STEEL, load, "y")
+    step(1, (0, -3, 0))
+    gear(0.85, 0.12, (0, -0.35, 0), GOLD, train, "y", 24)
+    pinion = group((0, y, z + 1.2))
+    gear(0.27, 0.16, (0, -0.35, 0), COPPER, pinion, "y", 8)
+    step(2, (3, 0, 0))
+    cyl(0.62, 0.08, (0, 0.05, 0), GOLD, pinion, "y", metal=0.6, rough=0.3)
+    for i in range(16):
+        a = 2 * PI * i / 16
+        cyl(0.09, 0.3, (0.7 * math.cos(a), 0.05, 0.7 * math.sin(a)), GOLD, pinion, rot=(0, PI / 2 - a, 0),
+            r2=0.01, verts=8, metal=0.6)
+    step(3, (0, 0, 3))
+    arm = group((0, y + 0.05, z + 2.3))
+    cyl(0.12, 0.5, (0, 0, 0), DARK, arm, "y")
+    for s in (-1, 1):
+        rod((0, 0, 0), (s * 0.68, 0, -0.42), 0.08, RED, arm)
+        rod((s * 0.68, 0, -0.42), (s * 0.5, 0, -0.66), 0.07, RED, arm)
+    rock(arm, "y", 0.1, 1.0, 3)
+    for g, turns in ((pinion, 0.12), (train, -0.03)):
+        spin(g, "y", turns, 3)
+    f = frame_of(3) + 8
+    load.keyframe_insert("location", frame=f)
+    load.location[2] -= 0.8
+    load.keyframe_insert("location", frame=END)
+    linear(load)
+    load.location[2] = 0
+    step(4, (0, 0, -3))
+    rod((0, 0.45, 0), (0, 0.45, -4.0), 0.045, STEEL, arm, metal=0.7)
+    cyl(0.5, 0.14, (0, 0.45, -4.2), GOLD, arm, "y", metal=0.8, rough=0.2, bevel=0.04)
+    step(5, (0, -4, 0))
+    tube(1.3, 0.95, 0.1, (0, -0.55, z), WHITE, axis="y", rough=0.4)
+    for i in range(12):
+        a = 2 * PI * i / 12
+        box((0.07 if i % 3 else 0.12, 0.05, 0.26), (1.13 * math.sin(a), -0.63, z + 1.13 * math.cos(a)), DARK,
+            rot=(0, a, 0), bevel=0)
+    for length, thick, turns, start in ((0.65, 0.08, 0.01, -1.0), (0.95, 0.055, 0.12, 0.6)):
+        hand = group((0, -0.72, z))
+        hand.rotation_euler[1] = start
+        rod((0, 0, -0.15), (0, 0, length), thick, "#1b1d22", hand)
+        spin(hand, "y", turns, 5)
+    cyl(0.12, 0.2, (0, -0.72, z), RED, axis="y")
+
+
+def camera():
+    def tree(loc, k, parent=None):
+        g = group(loc, parent)
+        cyl(0.13 * abs(k), 0.8 * abs(k), (0, 0, 0.4 * k), DWOOD, g)
+        for i, r in enumerate((0.75, 0.6, 0.4)):
+            cyl(r * abs(k), 0.8 * abs(k), (0, 0, (1.0 + i * 0.5) * k), GREEN, g, r2=0.05, rot=(PI if k < 0 else 0, 0, 0))
+        return g
+    x0, x1, z = -0.4, 2.6, 1.6
+    step(0)
+    for h in (0.15, 3.05):
+        box((x1 - x0, 2.2, 0.12), ((x0 + x1) / 2, 0.2, h), DARK)
+    box((x1 - x0, 0.12, 2.9), ((x0 + x1) / 2, 1.25, z), "#1b1d22")
+    box((0.12, 2.2, 2.9), (x1, 0.2, z), DARK)
+    for s in (-1, 1):  # the front wall, with room for the hole
+        box((0.12, 2.2, 1.25), (x0, 0.2, z + s * 0.83), DARK)
+        box((0.12, 0.9, 0.42), (x0, 0.2 + s * 0.65, z), DARK)
+    plug = box((0.12, 0.42, 0.42), (x0, 0.2, z), DARK, bevel=0)
+    plug.keyframe_insert("scale", frame=frame_of(1) + 1)
+    plug.scale = (0, 0, 0)
+    plug.keyframe_insert("scale", frame=frame_of(1) + 2)
+    step(1, (0, 0, 0))
+    ring(0.24, 0.06, (x0 - 0.05, 0.2, z), YELLOW, None, "x", emit=1.0)
+    step(2, (0, 0, 3))
+    tree((-3.0, 0.2, 0.05), 1.15)
+    step(2, (0, 0, 0))
+    tree((x1 - 0.3, 0.2, 2.45), -0.62)
+    for a, b in ((2.75, 0.95), (0.3, 2.5)):  # light goes in straight lines, so the picture is upside down
+        wire([(-3.0, 0.2, a), (x0, 0.2, z), (x1 - 0.35, 0.2, b)], 0.025, YELLOW, emit=2.0)
+    step(3, (-3, 0, 0))
+    cyl(0.62, 0.7, (x0 - 0.4, 0.2, z), DARK, axis="x", metal=0.4, rough=0.3)
+    ring(0.6, 0.07, (x0 - 0.76, 0.2, z), STEEL, None, "x", metal=0.8, rough=0.2)
+    lens = ball(0.5, (x0 - 0.72, 0.2, z), "#8fd8ff", rough=0.02)
+    lens.scale[0] = 0.35
+    step(4, (0, -3, 0))
+    box((0.06, 1.9, 2.3), (x1 - 0.12, 0.2, z), "#d9dee4", metal=0.7, rough=0.3)
+    step(5, (0, 0, 2))
+    box((0.8, 0.8, 0.4), (1.1, 0.2, 3.3), DARK)
+    cyl(0.18, 0.22, (2.1, 0.2, 3.2), RED, rough=0.3)
+    flash = box((0.12, 0.6, 0.28), (0.68, 0.2, 3.3), "#fffbe0", emit=4.0)
+    shake(flash, 0, 0.02, 0.4, 5)
+
+
 RECIPES = {f.__name__.replace("_", "-"): f for f in (wheelbarrow, flour_mill, power_station, ferris_wheel, electric_motor,
                                                      loudspeaker, door_lock, ballpoint_pen, battery, pencil, microwave, toilet,
-                                                     bubble_wrap)}
+                                                     bubble_wrap, zipper, pendulum_clock, camera)}
 RECIPES[CFG["object"]]()
 
 # ---------------------------------------------------------------- how parts arrive
