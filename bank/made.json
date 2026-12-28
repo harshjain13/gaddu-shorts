@@ -506,17 +506,16 @@
   ]
  },
  {
-  "id": "zip",
-  "title": "Zip",
+  "id": "zipper",
+  "title": "Zipper",
   "hook": "Take two rows of tiny hooks that can't hold anything on their own.",
   "steps": [
    "a row of metal teeth on a strip of cloth",
    "a second row, shifted by half a tooth",
    "a slider with a Y-shaped channel inside",
-   "a pull tab",
-   "a stop at each end"
+   "a pull tab"
   ],
-  "payoff": "Congratulations, you've made a zip. It got its name from a pair of rubber boots.",
+  "payoff": "Congratulations, you've made a zipper. It got its name from a pair of rubber boots.",
   "facts": [
    "The slider's Y-shaped channel pushes the teeth together one way and splits them apart the other way.",
    "Whitcomb Judson patented an early version in 1893. Gideon Sundback's redesign had ten or eleven teeth per inch instead of about four.",
@@ -525,6 +524,17 @@
   "sources": [
    "https://en.wikipedia.org/wiki/Zipper",
    "https://daily.jstor.org/how-wwi-made-the-zipper-a-success/"
+  ],
+  "yt_title": "How a zipper actually works 🤐 #shorts",
+  "final": 5,
+  "script": [
+   {"line": "Take a row of tiny metal teeth.", "highlight": "teeth", "add": "METAL TEETH"},
+   {"line": "Add a second row, moved up by half a tooth.", "highlight": "half", "add": "+ MORE TEETH"},
+   {"line": "They can't hold on by themselves. So add a slider, with a Y shaped tunnel inside.", "highlight": "tunnel", "add": "+ SLIDER"},
+   {"line": "And a little tab to pull.", "highlight": "pull", "add": "+ PULL TAB"},
+   {"line": "Pull it up, and the tunnel pushes the teeth together. Pull it down, and it splits them apart.", "highlight": "together"},
+   {"line": "Congratulations! You've made a zipper.", "highlight": "zipper", "add": "ZIPPER"},
+   {"line": "It got its name in 1923, from a pair of rubber boots.", "highlight": "boots"}
   ]
  },
  {
@@ -548,6 +558,17 @@
   "sources": [
    "https://hsm.ox.ac.uk/node/348091",
    "https://engines.egr.uh.edu/episode/124"
+  ],
+  "yt_title": "Every camera is just a dark box 📷 #shorts",
+  "final": 5,
+  "script": [
+   {"line": "Take a box, and make it dark inside.", "highlight": "dark", "add": "DARK BOX"},
+   {"line": "Poke a tiny hole in one side.", "highlight": "hole", "add": "+ TINY HOLE"},
+   {"line": "Now put a tree outside. Its picture shows up inside the box, upside down.", "highlight": "upside", "add": "+ A TREE"},
+   {"line": "Put a lens in the hole, to make the picture brighter.", "highlight": "lens", "add": "+ LENS"},
+   {"line": "Then slide in a plate that changes when light hits it.", "highlight": "plate", "add": "+ PLATE"},
+   {"line": "Congratulations! You've made a camera.", "highlight": "camera", "add": "CAMERA"},
+   {"line": "The oldest photo we still have took hours to make. It's just the view from a window.", "highlight": "hours"}
   ]
  },
  {
@@ -571,6 +592,83 @@
   "sources": [
    "https://explainthatstuff.com/how-pendulum-clocks-work.html",
    "https://www.metmuseum.org/essays/european-clocks-in-the-seventeenth-and-eighteenth-century"
+  ],
+  "yt_title": "Why clocks go tick tock 🕰️ #shorts",
+  "final": 6,
+  "script": [
+   {"line": "Take a heavy weight, and hang it from a drum.", "highlight": "weight", "add": "HEAVY WEIGHT"},
+   {"line": "When it falls, it turns the drum. So add some gears.", "highlight": "gears", "add": "+ GEARS"},
+   {"line": "Then a wheel with pointy teeth.", "highlight": "pointy", "add": "+ POINTY WHEEL"},
+   {"line": "And a rocking arm that catches it. Catch, let go. Catch, let go. That's the tick tock.", "highlight": "tick", "add": "+ ROCKING ARM"},
+   {"line": "Hang a pendulum on the arm. Every little swing takes the same time.", "highlight": "same", "add": "+ PENDULUM"},
+   {"line": "Add a dial, and two hands.", "highlight": "hands", "add": "+ DIAL"},
+   {"line": "Congratulations! You've made a clock.", "highlight": "clock", "add": "CLOCK"},
+   {"line": "Christiaan Huygens invented this kind in 1656. And people have been late ever since.", "highlight": "late"}
+  ]
+ },
+ {
+  "id": "lift",
+  "title": "Lift",
+  "hook": "Take a platform, hang it on a rope, and cut the rope.",
+  "steps": [
+   "a platform between two rails",
+   "a rope that pulls it up",
+   "teeth along both rails",
+   "two hooks held back by the pull of the rope",
+   "someone to cut the rope"
+  ],
+  "payoff": "Congratulations, you've made a lift that can't fall. That's what made tall buildings possible.",
+  "facts": [
+   "While the rope pulls, levers hold the hooks (pawls) clear of the toothed rails. If the rope breaks, they drop into the teeth and the platform stops.",
+   "Elisha Otis stood on a raised platform at New York's Crystal Palace in 1854 and had the rope cut. It dropped only a few inches."
+  ],
+  "sources": [
+   "https://www.scientificamerican.com/blog/anecdotes-from-the-archive/hold-the-elevator-how-otis-s-early-systems-worked/",
+   "https://www.asme.org/topics-resources/content/elisha-graves-otis"
+  ]
+ },
+ {
+  "id": "vending-machine",
+  "title": "Vending machine",
+  "hook": "Take a jar of holy water, and make people pay for it.",
+  "steps": [
+   "a jar of water",
+   "a plug in the bottom",
+   "a balanced lever tied to the plug",
+   "a plate on the other end",
+   "a coin"
+  ],
+  "payoff": "Congratulations, you've made the first vending machine. It's about 2,000 years old.",
+  "facts": [
+   "Hero of Alexandria described it in the first century. The coin's weight tips the lever, which lifts the plug until the coin slides off.",
+   "It was reportedly made because people took more holy water than they paid for."
+  ],
+  "avoid": "Religious subject: no jokes about the faith.",
+  "sources": [
+   "https://www.mentalfloss.com/history/worlds-first-vending-machine-dispensed-holy-water",
+   "https://en.wikipedia.org/wiki/Hero_of_Alexandria"
+  ]
+ },
+ {
+  "id": "compass",
+  "title": "Compass",
+  "hook": "Take a needle, and rub it on a rock.",
+  "steps": [
+   "an iron needle",
+   "a lodestone to rub it on",
+   "something that floats",
+   "a bowl of water",
+   "a card with directions"
+  ],
+  "payoff": "Congratulations, you've made a compass. The first ones were used to tell fortunes, not to find the way.",
+  "facts": [
+   "Lodestone is naturally magnetic, and rubbing iron with it makes the iron magnetic.",
+   "Chinese compasses were first used for fortune-telling and choosing building sites. A text from the 1040s describes an iron fish floating in a bowl of water.",
+   "The earliest clear record of a compass used at sea is from 1111 to 1117."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/History_of_the_compass",
+   "https://spectrum.ieee.org/history-lesson-the-magnetic-compass"
   ]
  }
 ]

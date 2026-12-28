@@ -1708,6 +1708,217 @@ def pr_no_pets(r):
         o.parent = r
 
 
+def diamond(root, loc, scale=1.0):
+    r = empty("diamond", loc, root)
+    r.scale = (scale,) * 3
+    for w, z, h in ((1.5, 0.95, 0.12), (1.9, 0.82, 0.16), (1.5, 0.62, 0.24), (1.0, 0.4, 0.22), (0.5, 0.18, 0.22)):
+        for a in (0, PI / 4):
+            box("facet", (w * 0.76, w * 0.76, h), (0, 0, z), "#e6f8ff" if a else "#b5e6fb", r, rough=0.05, emit=0.35,
+                rot=(0, 0, a))
+
+
+def pr_diamond(r):
+    cyl("cushion", 1.3, 0.5, (0, 0, 0.9), "#7a1f2b", r)
+    cyl("stand", 0.9, 0.7, (0, 0, 0.35), "gold", r)
+    diamond(r, (0, 0, 1.15), 1.25)
+
+
+def pr_shoe(r):
+    """An old shoe with something in it."""
+    table(r, 3.2, 1.0)
+    box("sole", (1.0, 2.5, 0.16), (0, 0, 1.1), "#3a2a1a", r, rot=(0, 0, 0.9))
+    q = empty("shoe", (0, 0, 1.15), r)
+    q.rotation_euler = (0, 0, 0.9)
+    box("toe", (0.95, 1.2, 0.55), (0, -0.6, 0.3), "#6b4a2e", q, grunge=0.8)
+    for x in (-0.42, 0.42):
+        box("side", (0.12, 1.2, 0.9), (x, 0.6, 0.48), "#6b4a2e", q, grunge=0.8)
+    box("heel", (0.95, 0.14, 1.1), (0, 1.18, 0.55), "#5a3c24", q, grunge=0.8)
+    box("cloth", (0.7, 1.0, 0.3), (0, 0.55, 0.6), "#d9cfb4", q, grunge=0.8)
+    diamond(q, (0, 0.5, 0.75), 0.5)
+
+
+def pr_paperweight(r):
+    table(r, 3.4)
+    for x, a in ((-0.7, 0.15), (0.35, -0.1)):
+        for k in range(4):
+            box("paper", (1.0, 1.25, 0.03), (x, 0, 1.32 + k * 0.035), "white" if k % 2 else "#f1e9d2", r,
+                rot=(0, 0, a + k * 0.06))
+    for i in range(6):
+        box("ln", (0.7, 0.05, 0.02), (-0.7, 0.4 - i * 0.16, 1.45), "#7d786c", r, rot=(0, 0, 0.33))
+    diamond(r, (0.35, -0.05, 1.45), 0.5)
+    cyl("ink", 0.2, 0.3, (1.35, 0.3, 1.45), "#1f3fd0", r)
+
+
+def pizza(root, loc, scale=1.0, rot=(0, 0, 0)):
+    r = empty("pizza", loc, root)
+    r.scale = (scale,) * 3
+    r.rotation_euler = rot
+    cyl("crust", 1.0, 0.14, (0, 0, 0.07), "#d79a4b", r)
+    cyl("cheese", 0.86, 0.06, (0, 0, 0.16), "#ffd75a", r)
+    for i in range(8):
+        a, d = i * 2.4, 0.2 + 0.07 * i
+        box("mushroom", (0.2, 0.13, 0.05), (d * math.cos(a), d * math.sin(a), 0.21), "#efe3d0", r, rot=(0, 0, a))
+        box("stalk", (0.07, 0.14, 0.05), (d * math.cos(a), d * math.sin(a) - 0.1, 0.21), "#cdb89a", r)
+
+
+def pr_pizza(r):
+    table(r)
+    pizza(r, (0, 0.1, 1.55), 1.15, (0.45, 0, 0))
+
+
+def pr_pizza_pile(r):
+    for i, x in enumerate((-1.5, 0, 1.5)):
+        for k in range(13 if x == 0 else 9):
+            pizza(r, (x + rng.uniform(-0.06, 0.06), 0.4 * abs(x), k * 0.2), 0.7)
+    pizza(r, (0, -0.1, 2.75), 0.75, (1.1, 0, 0))
+
+
+def pr_pizza_grave(r):
+    for x, y, w, d in ((0, 1.9, 5.0, 0.8), (0, -1.5, 5.0, 0.5), (-2.1, 0.2, 0.8, 3.2), (2.1, 0.2, 0.8, 3.2)):
+        box("earth", (w, d, 0.7), (x, y, 0.35), "#7a5434", r, grunge=0.8)
+    box("pit", (3.5, 3.0, 0.1), (0, 0.2, 0.08), "#3a281a", r, rough=1.0)
+    for _ in range(26):
+        pizza(r, (rng.uniform(-1.3, 1.3), rng.uniform(-0.8, 1.2), rng.uniform(0.1, 0.45)), 0.42,
+              (rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0))
+
+
+def pr_dump_truck(r):
+    q = empty("truck", (0.6, 0.6, 0), r)
+    q.rotation_euler = (0, 0, 2.3)
+    for x in (-0.8, 0.8):
+        for y in (-1.3, 0.9, 1.6):
+            cyl("wheel", 0.42, 0.3, (x, y, 0.42), "#22252a", q, rot=(0, PI / 2, 0))
+    box("chassis", (1.4, 4.0, 0.25), (0, 0, 0.7), "#3a3f45", q)
+    box("cab", (1.6, 1.1, 1.3), (0, -1.4, 1.45), "#c0392b", q)
+    box("glass", (1.3, 0.06, 0.5), (0, -1.97, 1.7), "#bfe6ff", q, rough=0.1)
+    tip = empty("tip", (0, 1.9, 0.9), q)
+    tip.rotation_euler = (0.6, 0, 0)
+    box("bed", (1.7, 2.6, 0.12), (0, -1.3, 0), "#e0a526", tip)
+    for x in (-0.8, 0.8):
+        box("side", (0.1, 2.6, 0.7), (x, -1.3, 0.35), "#e0a526", tip)
+    box("front", (1.7, 0.1, 0.7), (0, -2.6, 0.35), "#e0a526", tip)
+    for i in range(9):
+        pizza(tip, ((i % 2 - 0.5) * 0.7, -2.1 + i * 0.27, 0.15 + (i % 3) * 0.12), 0.38)
+    for i in range(8):
+        pizza(r, (-1.0 + rng.uniform(-0.6, 0.6), -0.9 + rng.uniform(-0.5, 0.5), 0.02 + i * 0.09), 0.4,
+              (rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0))
+
+
+def pr_mushroom_can(r):
+    table(r)
+    cyl("can", 0.75, 1.5, (0, 0, 2.05), "#c3cad3", r)
+    cyl("label", 0.77, 0.95, (0, 0, 2.05), "#3f7a4a", r)
+    cyl("lid", 0.68, 0.16, (0, 0, 2.86), "#dfe3e8", r)  # swollen
+    o = sign("MUSHROOMS", (0, -0.8, 2.25), (PI / 2, 0, 0), 0.24, "white")
+    o.parent = r
+    skull(r, (0, -0.55, 1.62), 0.32, "#fffaf0")
+
+
+def pr_mice(r):
+    table(r, 3.0)
+    pizza(r, (0.75, 0, 1.3), 0.5)
+    for x, y, a in ((-0.95, -0.15, 1.2), (-0.2, 0.3, 1.8)):
+        q = empty("mouse", (x, y, 1.3), r)
+        q.rotation_euler = (0, 0, a)
+        box("body", (0.42, 0.7, 0.36), (0, 0, 0.2), "white", q)
+        box("head", (0.32, 0.32, 0.28), (0, -0.46, 0.22), "white", q)
+        box("nose", (0.08, 0.06, 0.08), (0, -0.64, 0.2), "#ff9db0", q)
+        box("tail", (0.05, 0.7, 0.05), (0, 0.65, 0.1), "#ff9db0", q)
+        for e in (-0.13, 0.13):
+            box("ear", (0.16, 0.05, 0.18), (e, -0.36, 0.43), "#ffc4cf", q)
+            box("eye", (0.05, 0.05, 0.07), (e, -0.61, 0.29), "black", q)
+
+
+def pr_flowers(r):
+    box("mound", (3.6, 2.2, 0.4), (0, 0.6, 0.2), "#7a5434", r, grunge=0.8)
+    for i in range(22):  # a wreath, standing up
+        a = 2 * PI * i / 22
+        x, z = 1.05 * math.cos(a), 1.75 + 1.05 * math.sin(a)
+        box("leaf", (0.5, 0.2, 0.5), (x, 0.1, z), "#3f7a4a", r, rot=(0, a, 0))
+        box("flower", (0.3, 0.2, 0.3), (x, -0.08, z), "#d62f3a" if i % 2 else "white", r, rot=(0, a + 0.4, 0))
+    for x in (-0.6, 0.6):
+        box("stand", (0.1, 0.1, 1.2), (x, 0.3, 0.6), "#5a3a22", r)
+
+
+def baboon(root, loc, facing=0.0, scale=1.0, reach=False):
+    r = empty("baboon", loc, root)
+    r.rotation_euler = (0, 0, facing)
+    r.scale = (scale,) * 3
+    fur, dark, face = "#8a7a5a", "#6b5d43", "#4a4038"
+    for x in (-0.28, 0.28):
+        box("leg", (0.36, 0.42, 0.9), (x, 0, 0.45), dark, r)
+        box("foot", (0.36, 0.6, 0.14), (x, -0.14, 0.07), face, r)
+        if reach:
+            box("arm", (0.28, 1.1, 0.28), (x * 2.1, -0.5, 1.75), dark, r, rot=(-0.15, 0, 0))
+            box("hand", (0.3, 0.26, 0.3), (x * 2.1, -1.1, 1.83), face, r)
+        else:
+            box("arm", (0.28, 0.34, 1.3), (x * 2.2, -0.05, 1.45), dark, r)
+            box("hand", (0.3, 0.32, 0.24), (x * 2.2, -0.05, 0.75), face, r)
+        box("ear", (0.14, 0.14, 0.24), (x * 1.55, 0, 2.55), face, r)
+        box("eye", (0.11, 0.03, 0.12), (x * 0.55, -0.45, 2.62), "#ffb52e", r)
+        box("pupil", (0.05, 0.04, 0.08), (x * 0.55, -0.46, 2.62), "black", r)
+    box("body", (0.95, 0.7, 1.2), (0, 0, 1.45), fur, r, grunge=0.5)
+    box("mane", (1.05, 0.8, 0.5), (0, 0.04, 2.0), "#9c8c6a", r, grunge=0.5)
+    box("head", (0.76, 0.76, 0.7), (0, -0.04, 2.55), fur, r)
+    box("brow", (0.6, 0.1, 0.12), (0, -0.45, 2.76), dark, r)
+    box("snout", (0.4, 0.62, 0.34), (0, -0.7, 2.36), face, r)
+    box("nose", (0.2, 0.06, 0.1), (0, -1.02, 2.46), "black", r)
+    box("tail", (0.12, 0.12, 1.0), (0, 0.55, 1.3), dark, r, rot=(0.7, 0, 0))
+    return r
+
+
+def pr_baboon(r):
+    baboon(r, (0, 0, 0), 0.25, 1.15)
+
+
+def pr_levers(r):
+    """A baboon at the railway signals."""
+    box("frame", (3.4, 0.7, 0.5), (0, -0.9, 0.25), "#3b3f45", r)
+    for i, x in enumerate((-1.3, -0.65, 0, 0.65, 1.3)):
+        box("lever", (0.1, 0.1, 1.7), (x, -0.9, 1.1), "#c3cad3", r, rough=0.25, rot=(0.35 if i == 3 else -0.05, 0, 0))
+        box("grip", (0.16, 0.16, 0.36), (x, -1.15 if i == 3 else -0.86, 1.95), ("red", "blue", "yellow", "red", "green")[i], r)
+    baboon(r, (0, 0.35, 0), 0, 1.1, reach=True)
+    box("post", (0.16, 0.16, 4.2), (1.9, 1.6, 2.1), "white", r)
+    box("arm", (1.4, 0.1, 0.34), (1.3, 1.5, 3.9), "red", r, rot=(0, 0.35, 0))
+    box("lamp", (0.3, 0.2, 0.3), (1.9, 1.45, 3.5), "#5dff9b", r, emit=2)
+
+
+def pr_cart(r):
+    """The baboon pushes the signalman along the rails on a little cart."""
+    q = empty("cart", (0, 0, 0), r)
+    q.rotation_euler = (0, 0, 0.75)
+    for x in (-0.75, 0.75):
+        box("rail", (0.12, 9.0, 0.12), (x, 0, 0.06), "#8f969e", q, rough=0.3)
+        for y in (-1.5, -0.1):
+            cyl("wheel", 0.3, 0.14, (x, y, 0.4), "#3b3f45", q, rot=(0, PI / 2, 0))
+    for y in range(-4, 5):
+        box("sleeper", (2.2, 0.3, 0.06), (0, y, 0.03), "#5a3a22", q)
+    box("deck", (1.7, 2.2, 0.16), (0, -0.8, 0.65), "#a8743f", q)
+    box("lap", (0.95, 0.9, 0.4), (0, -0.85, 0.95), "#2b2b2b", q)
+    box("body", (1.0, 0.5, 1.0), (0, -0.6, 1.6), "#2f4a7a", q)
+    for x in (-0.7, 0.7):
+        box("arm", (0.36, 0.42, 0.95), (x, -0.6, 1.6), "#2f4a7a", q)
+    box("head", (0.8, 0.76, 0.78), (0, -0.6, 2.5), "skin_light", q)
+    box("cap", (0.9, 0.95, 0.22), (0, -0.66, 2.95), "#1f2a44", q)
+    box("beard", (0.6, 0.1, 0.3), (0, -1.0, 2.25), "#7a4b2a", q)
+    for x in (-0.17, 0.17):
+        box("eye", (0.1, 0.02, 0.15), (x, -0.99, 2.55), "black", q)
+    baboon(q, (0, 1.35, 0), 0, 0.95, reach=True)
+
+
+def pr_pay(r):
+    table(r)
+    cyl("bottle", 0.32, 1.0, (0.45, 0, 1.8), "#6b3f1a", r)
+    cyl("neck", 0.12, 0.5, (0.45, 0, 2.5), "#6b3f1a", r)
+    cyl("cap", 0.14, 0.08, (0.45, 0, 2.78), "gold", r)
+    box("label", (0.44, 0.05, 0.45), (0.45, -0.31, 1.8), "#f3e6c0", r)
+    o = sign("BEER", (0.45, -0.35, 1.8), (PI / 2, 0, 0), 0.17, "#7a1f2b")
+    o.parent = r
+    for x, n in ((-0.75, 5), (-0.3, 3)):
+        for k in range(n):
+            cyl("coin", 0.2, 0.07, (x, -0.2, 1.35 + k * 0.08), "gold" if k % 2 else "#d9b24a", r)
+
+
 PROPS = {k[3:]: v for k, v in list(globals().items()) if k.startswith("pr_")}
 PROPS["robot_open"] = lambda r: pr_robot(r, True)
 PROP_ROOTS = {}
