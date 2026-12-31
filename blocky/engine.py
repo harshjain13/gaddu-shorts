@@ -1919,6 +1919,128 @@ def pr_pay(r):
             cyl("coin", 0.2, 0.07, (x, -0.2, 1.35 + k * 0.08), "gold" if k % 2 else "#d9b24a", r)
 
 
+def stamp(root, loc, color="#c0272d", rot=(0, 0, 0)):
+    q = empty("stamp", loc, root)
+    q.rotation_euler = rot
+    box("edge", (0.34, 0.03, 0.4), (0, 0, 0), "white", q)
+    box("ink", (0.26, 0.04, 0.32), (0, -0.01, 0), color, q)
+
+
+def pr_baby_parcel(r):
+    """A baby on the post office scales."""
+    table(r, 3.0)
+    box("scales", (1.7, 1.1, 0.4), (0, 0, 1.5), "#3f6f5a", r)
+    cyl("dial", 0.17, 0.05, (0, -0.57, 1.5), "white", r, rot=(PI / 2, 0, 0))
+    box("pan", (2.0, 1.2, 0.08), (0, 0, 1.76), "#c3cad3", r, rough=0.2)
+    box("blanket", (1.5, 0.8, 0.55), (-0.15, 0, 2.08), "#bfe0f5", r)
+    box("string", (0.07, 0.83, 0.58), (-0.4, 0, 2.08), "#8a5a30", r)
+    box("head", (0.56, 0.6, 0.56), (0.85, 0, 2.12), "skin_light", r)
+    box("cap", (0.3, 0.66, 0.62), (1.1, 0, 2.14), "white", r)
+    for z in (2.0, 2.24):  # lying down, facing us
+        box("eye", (0.09, 0.03, 0.09), (0.8, -0.31, z), "black", r)
+    stamp(r, (0.2, -0.42, 2.1))
+    stamp(r, (-0.7, -0.42, 2.1), "#2a4fa0")
+
+
+def pr_stamped_girl(r):
+    q = person(r, (0, 0, 0), "#8a3f5a", 0, 1.1, hair="#7a4b2a", pants="#8a3f5a")
+    box("coat", (1.12, 0.6, 1.0), (0, 0, 0.75), "#8a3f5a", q)
+    box("bow", (0.5, 0.2, 0.2), (0.25, -0.3, 2.98), "#ffd23a", q)
+    for x, z, c in ((-0.26, 1.7, "#c0272d"), (0.12, 1.7, "#2a4fa0"), (-0.26, 1.24, "#3f7a4a"), (0.12, 1.24, "#c0272d")):
+        stamp(q, (x, -0.32, z), c)
+    box("case", (0.8, 0.35, 0.6), (1.25, -0.1, 0.3), "#7a5636", r)
+
+
+def pr_train(r):
+    q = empty("train", (0.3, 1.2, 0), r)
+    q.rotation_euler = (0, 0, 0.6)
+    q.scale = (0.85,) * 3
+    for x in (-0.6, 0.6):
+        box("rail", (0.12, 14, 0.1), (x, 2, 0.05), "#8f969e", q)
+        for y in (-1.3, -0.4, 0.5):
+            cyl("wheel", 0.4, 0.14, (x * 1.15, y, 0.5), "#a3182b", q, rot=(0, PI / 2, 0))
+        for y in (3.0, 5.4):
+            cyl("wheel", 0.32, 0.14, (x * 1.15, y, 0.42), "#22252a", q, rot=(0, PI / 2, 0))
+    cyl("boiler", 0.62, 2.6, (0, -0.7, 1.35), "#2c3036", q, rot=(PI / 2, 0, 0))
+    cyl("front", 0.5, 0.1, (0, -2.03, 1.35), "gold", q, rot=(PI / 2, 0, 0))
+    cyl("funnel", 0.2, 0.9, (0, -1.5, 2.2), "#2c3036", q)
+    for i in range(4):
+        box("steam", (0.5 + i * 0.15,) * 3, (0.1 * i, -1.4 + i * 0.5, 2.9 + i * 0.35), "white", q, rot=(i, i, 0))
+    box("cab", (1.5, 1.2, 1.9), (0, 1.1, 1.6), "#a3182b", q)
+    box("roof", (1.7, 1.4, 0.14), (0, 1.1, 2.6), "#22252a", q)
+    box("mail", (1.5, 3.8, 1.8), (0, 4.2, 1.5), "#2f5a7a", q)
+    o = sign("MAIL", (-0.78, 3.6, 1.8), (PI / 2, 0, -PI / 2), 0.7, "white")
+    o.parent = q
+
+
+def pr_no_people(r):
+    box("post", (0.16, 0.16, 2.2), (0, 0.05, 1.1), "#6b4326", r)
+    box("board", (3.4, 0.12, 1.7), (0, 0, 2.7), "#2a4fa0", r)
+    box("in", (3.2, 0.14, 1.5), (0, 0, 2.7), "white", r)
+    for t, z in (("DO NOT POST", 2.98), ("CHILDREN", 2.42)):
+        o = sign(t, (0, -0.1, z), (PI / 2, 0, 0), 0.42, "#2a4fa0")
+        o.parent = r
+
+
+def pr_spaghetti_tree(r):
+    box("trunk", (0.45, 0.45, 2.4), (0, 0.3, 1.2), "#7a5636", r, grunge=0.6)
+    for i in range(6):
+        a = i * PI / 3
+        box("branch", (1.5, 0.14, 0.14), (0.75 * math.cos(a), 0.3 + 0.75 * math.sin(a), 2.45), "#7a5636", r, rot=(0, 0, a))
+    for x, y, z, w in ((0, 0.4, 3.2, 1.9), (-0.8, 0.3, 2.85, 1.3), (0.8, 0.4, 2.85, 1.3), (0, 0.3, 3.8, 1.2)):
+        box("leaf", (w, w, 0.75), (x, y, z), rng.choice(["#5f9a45", "#78b04f"]), r, grunge=0.4)
+    for i in range(46):
+        a, d, h = rng.uniform(0, 2 * PI), rng.uniform(0.7, 1.45), rng.uniform(0.8, 1.5)
+        box("spaghetti", (0.055, 0.055, h), (d * math.cos(a), 0.3 + d * math.sin(a), 2.5 - h / 2), "#ffe08a", r, emit=0.15)
+    box("basket", (0.9, 0.7, 0.45), (1.35, -0.9, 0.23), "#b98a4a", r)
+    for i in range(9):
+        box("spaghetti", (0.05, 0.9, 0.05), (1.05 + i * 0.075, -0.9, 0.5), "#ffe08a", r, rot=(0.1, 0, rng.uniform(-0.3, 0.3)))
+
+
+def pr_television(r):
+    box("cabinet", (2.7, 1.2, 2.3), (0, 0.2, 1.75), "#7a4a26", r)
+    for x in (-1.0, 1.0):
+        box("leg", (0.14, 0.14, 0.7), (x, 0.2, 0.3), "#54301a", r)
+        box("aerial", (0.05, 0.05, 1.2), (x * 0.35, 0.3, 3.4), "#c3cad3", r, rot=(0, x * 0.5, 0))
+    box("screen", (1.75, 0.06, 1.45), (-0.3, -0.42, 1.9), "#c9d6dd", r, emit=0.7)
+    box("suit", (0.8, 0.06, 0.5), (-0.3, -0.46, 1.42), "#3b3f45", r)
+    box("face", (0.5, 0.06, 0.5), (-0.3, -0.47, 1.92), "#9aa4ad", r)
+    box("hair", (0.54, 0.07, 0.14), (-0.3, -0.48, 2.2), "#22252a", r)
+    for x in (-0.42, -0.18):
+        box("eye", (0.07, 0.03, 0.09), (x, -0.51, 1.95), "black", r)
+    for z in (2.4, 2.0):
+        cyl("knob", 0.14, 0.1, (0.95, -0.45, z), "gold", r, rot=(PI / 2, 0, 0))
+    for i in range(4):
+        box("grille", (0.5, 0.04, 0.05), (0.95, -0.42, 1.65 - i * 0.13), "#3a2414", r)
+
+
+def pr_spaghetti_tin(r):
+    table(r)
+    cyl("tin", 0.7, 1.4, (0, 0, 2.0), "#c3cad3", r)
+    cyl("label", 0.72, 1.0, (0, 0, 2.0), "#c0272d", r)
+    cyl("sauce", 0.62, 0.06, (0, 0, 2.7), "#d1401f", r)
+    for i in range(12):
+        box("spaghetti", (0.05, 0.05, 0.8), (rng.uniform(-0.35, 0.35), rng.uniform(-0.35, 0.35), 2.95), "#ffe08a", r,
+            rot=(rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0))
+    o = sign("SPAGHETTI", (0, -0.76, 2.0), (PI / 2, 0, 0), 0.25, "white")
+    o.parent = r
+
+
+def pr_telephones(r):
+    for x, y in ((0, 0), (-1.5, 1.2), (1.5, 1.2)):
+        q = empty("phone", (x, y, 0), r)
+        box("plinth", (1.1, 1.0, 1.3), (0, 0, 0.65), "#6b4326", q)
+        box("base", (0.8, 0.7, 0.3), (0, 0, 1.45), "#22252a", q)
+        cyl("dial", 0.22, 0.05, (0, -0.37, 1.48), "white", q, rot=(PI / 2, 0, 0))
+        box("neck", (0.3, 0.3, 0.25), (0, 0, 1.7), "#22252a", q)
+        p = empty("receiver", (0, 0, 2.05), q)  # ringing, so it jumps
+        p.rotation_euler = (0, 0.25, 0)
+        box("bar", (1.1, 0.16, 0.14), (0, 0, 0), "#22252a", p)
+        for e in (-0.5, 0.5):
+            box("cup", (0.24, 0.26, 0.26), (e, 0, -0.1), "#22252a", p)
+            box("ring", (0.08, 0.05, 0.4), (e * 1.7, 0, 0.35), "#ffd23a", p, rot=(0, e, 0), emit=1)
+
+
 PROPS = {k[3:]: v for k, v in list(globals().items()) if k.startswith("pr_")}
 PROPS["robot_open"] = lambda r: pr_robot(r, True)
 PROP_ROOTS = {}
