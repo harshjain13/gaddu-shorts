@@ -907,9 +907,67 @@ def camera():
     shake(flash, 0, 0.02, 0.4, 5)
 
 
+def elevator():
+    top = 5.6
+    car = group((0, 0, 0.35))
+    step(0)
+    box((2.5, 1.7, 0.16), (0, 0, 0), WOOD, car)
+    for x in (-0.16, 0.16):  # the passenger
+        box((0.27, 0.3, 0.55), (x, -0.2, 0.36), "#2b2f38", car, bevel=0.02)
+        box((0.09, 0.02, 0.11), (x * 0.65, -0.44, 1.58), DARK, car, bevel=0)
+        box((0.18, 0.26, 0.55), (x * 2.65, -0.2, 0.92), "#3b3f45", car, bevel=0.02)
+    box((0.64, 0.34, 0.6), (0, -0.2, 0.93), "#3b3f45", car, bevel=0.02)
+    box((0.5, 0.46, 0.48), (0, -0.2, 1.5), "#f0c9a0", car, bevel=0.02)
+    cyl(0.23, 0.42, (0, -0.2, 1.95), DARK, car)
+    cyl(0.37, 0.05, (0, -0.2, 1.76), DARK, car)
+    step(1, (0, 0, 4))
+    for s in (-1, 1):
+        box((0.22, 0.5, top), (s * 1.95, 0.2, top / 2), STEEL, metal=0.6, rough=0.35)
+        for i in range(17):
+            box((0.24, 0.36, 0.15), (s * 1.78, 0.2, 0.35 + i * 0.3), STEEL,
+                rot=(0, s * 0.5, 0), bevel=0.01, metal=0.6, rough=0.35)
+    box((4.3, 0.7, 0.28), (0, 0.2, top + 0.1), DWOOD)
+    step(2, (0, 0, 3))
+    for x in (-1.12, 1.12):
+        box((0.12, 0.3, 2.3), (x, 0.35, 1.2), DWOOD, car)
+    box((2.36, 0.3, 0.16), (0, 0.35, 2.36), DWOOD, car)
+    low, high = 0.35, 2.45
+    rope = group((0, 0.35, top))
+    rope.scale[2] = top - low - 2.4
+    cyl(0.06, 1.0, (0, 0, -0.5), "#e2c98f", rope, rough=0.9)
+    f0, f1 = frame_of(2) + 14, max(frame_of(3), frame_of(2) + 30)
+    for f, z in ((f0, low), (f1, high)):
+        car.location[2], rope.scale[2] = z, top - z - 2.4
+        car.keyframe_insert("location", frame=f)
+        rope.keyframe_insert("scale", frame=f)
+    step(3, (0, -3, 0))
+    hooks = []
+    for s in (-1, 1):
+        g = group((s * 1.0, 0.1, 2.2), car)
+        box((0.7, 0.2, 0.17), (s * 0.35, 0, 0), RED, g, bevel=0.03)
+        cyl(0.12, 0.3, (0, 0, 0), DARK, g, "y")
+        g.rotation_euler[1] = s * 1.15  # folded down while the rope pulls
+        hooks.append((g, s))
+    step(4, (3, 0, 1))
+    cut = frame_of(4) + 16
+    axe = group((0.35, -0.15, top - 0.35))
+    box((0.5, 0.07, 0.42), (0, 0, 0), STEEL, axe, metal=0.8, rough=0.2)
+    rod((0.1, 0, 0), (1.6, 0, 0.35), 0.06, WOOD, axe)
+    for f, k in ((cut, 1.0), (cut + 3, 0.25)):
+        rope.scale[2] = (top - high - 2.4) * k
+        rope.keyframe_insert("scale", frame=f)
+    for f, z in ((cut + 1, high), (cut + 5, high - 0.32), (cut + 7, high - 0.27), (cut + 9, high - 0.32)):
+        car.location[2] = z
+        car.keyframe_insert("location", frame=f)
+    for g, s in hooks:
+        g.keyframe_insert("rotation_euler", frame=cut + 1)
+        g.rotation_euler[1] = s * 0.12
+        g.keyframe_insert("rotation_euler", frame=cut + 4)
+
+
 RECIPES = {f.__name__.replace("_", "-"): f for f in (wheelbarrow, flour_mill, power_station, ferris_wheel, electric_motor,
                                                      loudspeaker, door_lock, ballpoint_pen, battery, pencil, microwave, toilet,
-                                                     bubble_wrap, zipper, pendulum_clock, camera)}
+                                                     bubble_wrap, zipper, pendulum_clock, camera, elevator)}
 RECIPES[CFG["object"]]()
 
 # ---------------------------------------------------------------- how parts arrive

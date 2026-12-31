@@ -607,8 +607,8 @@
   ]
  },
  {
-  "id": "lift",
-  "title": "Lift",
+  "id": "elevator",
+  "title": "Elevator",
   "hook": "Take a platform, hang it on a rope, and cut the rope.",
   "steps": [
    "a platform between two rails",
@@ -617,7 +617,7 @@
    "two hooks held back by the pull of the rope",
    "someone to cut the rope"
   ],
-  "payoff": "Congratulations, you've made a lift that can't fall. That's what made tall buildings possible.",
+  "payoff": "Congratulations, you've made an elevator that can't just drop.",
   "facts": [
    "While the rope pulls, levers hold the hooks (pawls) clear of the toothed rails. If the rope breaks, they drop into the teeth and the platform stops.",
    "Elisha Otis stood on a raised platform at New York's Crystal Palace in 1854 and had the rope cut. It dropped only a few inches."
@@ -625,6 +625,18 @@
   "sources": [
    "https://www.scientificamerican.com/blog/anecdotes-from-the-archive/hold-the-elevator-how-otis-s-early-systems-worked/",
    "https://www.asme.org/topics-resources/content/elisha-graves-otis"
+  ],
+  "yt_title": "Why you're safe if the elevator rope snaps 🛗 #shorts",
+  "final": 6,
+  "script": [
+   {"line": "Take a platform, and stand on it.", "highlight": "platform", "add": "PLATFORM"},
+   {"line": "Put a tall rail on each side, with teeth like a saw.", "highlight": "teeth", "add": "+ TOOTHED RAILS"},
+   {"line": "Add a rope, to pull you up.", "highlight": "rope", "add": "+ ROPE"},
+   {"line": "Now add two hooks. As long as the rope is pulling, they stay folded.", "highlight": "hooks", "add": "+ 2 HOOKS"},
+   {"line": "Then cut the rope.", "highlight": "cut", "add": "- ROPE"},
+   {"line": "The hooks jump into the teeth, and you stop.", "highlight": "stop"},
+   {"line": "Congratulations! You've made a safe elevator.", "highlight": "safe", "add": "ELEVATOR"},
+   {"line": "In 1854, Elisha Otis did this in front of a crowd in New York. While standing on it.", "highlight": "standing"}
   ]
  },
  {
@@ -669,6 +681,70 @@
   "sources": [
    "https://en.wikipedia.org/wiki/History_of_the_compass",
    "https://spectrum.ieee.org/history-lesson-the-magnetic-compass"
+  ]
+ },
+ {
+  "id": "thermos",
+  "title": "Thermos flask",
+  "hook": "Take two bottles, put one inside the other, and fill the gap with nothing.",
+  "steps": [
+   "a glass bottle",
+   "a bigger bottle around it",
+   "a shiny silver coating",
+   "no air in the gap",
+   "a stopper"
+  ],
+  "payoff": "Congratulations, you've made a thermos. Its inventor never patented it, and somebody else got rich.",
+  "facts": [
+   "With almost no air in the gap, heat has very little to travel through. The silver coating reflects heat back.",
+   "James Dewar made it in 1892 to keep liquefied gases cold.",
+   "Two German glassblowers turned it into a product called Thermos in 1904. Dewar went to court over it and lost."
+  ],
+  "sources": [
+   "https://www.rigb.org/node/3131",
+   "https://en.wikipedia.org/wiki/Vacuum_flask"
+  ]
+ },
+ {
+  "id": "velcro",
+  "title": "Velcro",
+  "hook": "Take a dog, and walk it through a bush.",
+  "steps": [
+   "a burr stuck in the dog's fur",
+   "a microscope to look at its tiny hooks",
+   "a strip of nylon hooks",
+   "a strip of soft loops"
+  ],
+  "payoff": "Congratulations, you've made Velcro. The name is two French words, velvet and hook, stuck together.",
+  "facts": [
+   "Swiss engineer George de Mestral looked at the burrs from a walk under a microscope and saw tiny hooks.",
+   "He worked with a weaver in France. Nylon hooks held better than cotton ones. He patented it in 1955."
+  ],
+  "sources": [
+   "https://lemelson.mit.edu/resources/george-de-mestral",
+   "https://www.aps.org/apsnews/2004/02/death-george-mestral-velcro"
+  ]
+ },
+ {
+  "id": "safety-match",
+  "title": "Safety match",
+  "hook": "Take something that wants to burn, and hide half of it on the box.",
+  "steps": [
+   "a wooden stick",
+   "a coloured head",
+   "a rough strip on the box",
+   "the missing ingredient, on the strip"
+  ],
+  "payoff": "Congratulations, you've made a safety match. It's safe because half of the match is on the box.",
+  "facts": [
+   "The head and the strip hold different ingredients, and they only react when you rub them together.",
+   "Gustaf Erik Pasch of Sweden patented the idea in 1844.",
+   "John Walker, an English chemist, had made the first friction matches in 1826 or 1827 and refused to patent them."
+  ],
+  "avoid": "No chemical amounts and no recipe.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Match",
+   "https://en.wikipedia.org/wiki/John_Walker_(inventor)"
   ]
  }
 ]

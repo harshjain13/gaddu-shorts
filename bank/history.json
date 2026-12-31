@@ -759,13 +759,32 @@
   "hook": "In 1913, some American parents posted their baby. It cost 15 cents.",
   "facts": [
    "US Parcel Post began on 1 January 1913. Weeks later the Beagles of Ohio paid 15 cents to send their eight-month-old son to his grandmother, a few miles away, insured for 50 dollars.",
-   "On 19 February 1914 May Pierstorff, aged four, was sent about 73 miles by train in Idaho. Her mother's cousin, a railway mail clerk, travelled with her.",
-   "The post office then moved to stop people sending children."
+   "On 19 February 1914 May Pierstorff, aged four, was sent about 73 miles by train in Idaho. Her mother's cousin, a railway mail clerk, travelled with her. The stamps were put on her coat.",
+   "The postmaster general banned it in 1914, though the last known case is from August 1915. About seven children are known to have been sent."
   ],
-  "avoid": "Children were carried by postal workers their families trusted, not put in sacks. Sources disagree on when the ban came.",
+  "avoid": "Children were carried by postal workers, not put in sacks. Sources give different distances for the baby (one mile or a few) and dates for the ban.",
   "sources": [
    "https://www.smithsonianmag.com/smart-news/brief-history-children-sent-through-mail-180959372/",
    "https://www.history.com/articles/mailing-children-post-office"
+  ],
+  "yt_title": "They put their baby in the MAIL 📦 #shorts",
+  "set": "woods",
+  "extras": 0,
+  "characters": [
+   {"id": "mailman", "shirt": "#3b4f7a", "pants": "#2b3550", "hair": "#3a2a1a", "hat": "cap", "facing": "away"},
+   {"id": "mother", "shirt": "#8a5a6a", "pants": "#6b4452", "hair": "#7a4b2a", "hat": "none", "facing": "away"}
+  ],
+  "script": [
+   {"line": "In 1913, some American parents put their baby in the mail.", "highlight": "baby", "camera": "prop", "show": "baby_parcel", "sfx": "sting"},
+   {"line": "The post office had just started delivering big parcels.", "highlight": "parcels", "camera": "face", "actions": [{"char": "mailman", "action": "talk"}]},
+   {"line": "So one couple in Ohio mailed their eight month old son, to his grandmother.", "highlight": "mailed", "camera": "prop", "show": "baby_parcel"},
+   {"line": "It cost them fifteen cents.", "highlight": "fifteen", "camera": "prop", "show": "text:15 CENTS", "sfx": "boom", "shake": true},
+   {"line": "They even insured him, for fifty dollars.", "highlight": "insured", "camera": "closeup", "actions": [{"char": "mother", "action": "talk"}], "focus": "mother"},
+   {"line": "The mailman carried him to grandma's house.", "highlight": "mailman", "camera": "behind", "actions": [{"char": "mailman", "action": "walk_forward"}]},
+   {"line": "A year later, a four year old girl in Idaho was sent seventy three miles, by train.", "highlight": "train", "camera": "prop", "show": "train", "sfx": "whoosh"},
+   {"line": "The stamps were stuck on her coat.", "highlight": "stamps", "camera": "prop", "show": "stamped_girl"},
+   {"line": "Don't worry. The postal worker looking after her was family.", "highlight": "family", "camera": "face", "actions": [{"char": "mailman", "action": "idle"}]},
+   {"line": "After that, the post office made a new rule. No more mailing children.", "highlight": "rule", "camera": "prop", "show": "no_people", "sfx": "sting"}
   ]
  },
  {
@@ -776,11 +795,31 @@
    "On 1 April 1957 the BBC programme Panorama showed a three-minute report on a family picking spaghetti in Switzerland.",
    "It was filmed in Morcote, on Lake Lugano, where locals hung pasta on the trees.",
    "About eight million people watched, and hundreds called, some asking how to grow their own.",
-   "The BBC is said to have answered: place a sprig of spaghetti in a tin of tomato sauce and hope for the best."
+   "The BBC is said to have answered: place a sprig of spaghetti in a tin of tomato sauce and hope for the best.",
+   "The report thanked a mild winter and the disappearance of the spaghetti weevil. In 1950s Britain spaghetti was mostly known from tins."
   ],
   "sources": [
    "https://www.swissinfo.ch/eng/business/april-fool-s-day_swiss-spaghetti-hoax-still-tops-the-ratings/43062642",
    "https://en.wikipedia.org/wiki/Spaghetti-tree_hoax"
+  ],
+  "yt_title": "The BBC said spaghetti grows on trees 🍝 #shorts",
+  "set": "woods",
+  "extras": 0,
+  "characters": [
+   {"id": "farmer", "shirt": "#a3482b", "pants": "#4a4238", "hair": "#3a2a1a", "hat": "none", "facing": "away"},
+   {"id": "viewer", "shirt": "#5a7a6a", "pants": "#3a3f4a", "hair": "#8a5a2a", "hat": "none", "facing": "away"}
+  ],
+  "script": [
+   {"line": "In 1957, the BBC told Britain that spaghetti grows on trees.", "highlight": "trees", "camera": "prop", "show": "spaghetti_tree", "sfx": "sting"},
+   {"line": "It was on a very serious news show.", "highlight": "serious", "camera": "prop", "show": "television"},
+   {"line": "They showed a family in Switzerland, picking the spaghetti harvest.", "highlight": "harvest", "camera": "face", "actions": [{"char": "farmer", "action": "idle"}]},
+   {"line": "It was a great year, they said, because the spaghetti weevil was gone.", "highlight": "weevil", "camera": "closeup", "actions": [{"char": "farmer", "action": "talk"}]},
+   {"line": "Really, they had just hung pasta on some branches.", "highlight": "hung", "camera": "prop", "show": "spaghetti_tree", "sfx": "whoosh"},
+   {"line": "About eight million people were watching.", "highlight": "million", "camera": "prop", "show": "text:8 MILLION|PEOPLE", "sfx": "boom"},
+   {"line": "And back then in Britain, spaghetti mostly came in a tin.", "highlight": "tin", "camera": "prop", "show": "spaghetti_tin"},
+   {"line": "So hundreds of people called. Some asked, how do I grow my own?", "highlight": "hundreds", "camera": "prop", "show": "telephones", "sfx": "knock"},
+   {"line": "They were reportedly told, put some spaghetti in a tin of tomato sauce, and hope for the best.", "highlight": "hope", "camera": "closeup", "actions": [{"char": "viewer", "action": "shocked"}], "focus": "viewer"},
+   {"line": "The date was the first of April.", "highlight": "April", "camera": "prop", "show": "text:APRIL 1ST", "sfx": "sting"}
   ]
  },
  {
@@ -796,6 +835,69 @@
   "sources": [
    "https://tribune.com.pk/story/489734/entertainment",
    "https://livehistoryindia.com/story/monuments/gates-and-tree-in-chain"
+  ]
+ },
+ {
+  "id": "nobel-acid",
+  "title": "The Nobel Prizes hidden in a jar",
+  "hook": "In 1940, a scientist hid two Nobel Prizes from the Nazis by dissolving them.",
+  "facts": [
+   "Max von Laue and James Franck had sent their gold medals to Niels Bohr's institute in Copenhagen.",
+   "When Germany invaded Denmark in April 1940, George de Hevesy dissolved the medals in aqua regia, a mix of acids.",
+   "The jar stayed on a laboratory shelf for the rest of the war and nobody touched it.",
+   "Afterwards he got the gold back out. The Nobel organisation recast the medals, and they were presented again in 1952."
+  ],
+  "avoid": "Do not explain how to make or use the acid.",
+  "sources": [
+   "https://www.aip.org/library/the-invisible-prize",
+   "https://npr.org/sections/krulwich/2011/10/03/140815154/dissolve-my-nobel-prize-fast-a-true-story"
+  ]
+ },
+ {
+  "id": "spy-cat",
+  "title": "The cat who worked for the CIA",
+  "hook": "In the 1960s, the CIA spent millions trying to turn a cat into a spy.",
+  "facts": [
+   "Project Acoustic Kitty put a microphone in a cat's ear canal, a transmitter by its skull and an antenna along its tail.",
+   "It reportedly took about five years and cost up to 20 million dollars. It was dropped by 1967.",
+   "The CIA's own memo decided that trained cats would not suit its needs."
+  ],
+  "avoid": "Surgery on an animal: do not show it. The story that a taxi killed the cat on its first mission is a retelling: say 'the story goes'.",
+  "sources": [
+   "https://www.smithsonianmag.com/smart-news/cia-experimented-animals-1960s-too-just-ask-acoustic-kitty-180964313/",
+   "https://en.wikipedia.org/wiki/Acoustic_Kitty"
+  ]
+ },
+ {
+  "id": "lawnchair-larry",
+  "title": "The man who flew a garden chair",
+  "hook": "In 1982, a man tied 42 balloons to a garden chair and ended up in the way of passenger planes.",
+  "facts": [
+   "On 2 July 1982 Larry Walters took off from San Pedro, California, in a lawn chair with 42 helium weather balloons.",
+   "He reached 16,000 feet and drifted into controlled airspace near Los Angeles airport. Airline pilots reported him.",
+   "He came down by popping balloons with a BB gun. The aviation authority charged him with several violations.",
+   "He gave the chair to a boy from the neighbourhood. It is now in the National Air and Space Museum."
+  ],
+  "avoid": "Do not make it look like something to try. Do not go into his later life.",
+  "sources": [
+   "https://airandspace.si.edu/collection-objects/chair-lawn-larry-walters/nasm_A20181388000",
+   "https://en.wikipedia.org/wiki/Lawnchair_Larry_flight"
+  ]
+ },
+ {
+  "id": "dancing-plague",
+  "title": "The town that couldn't stop dancing",
+  "hook": "In 1518, a woman in Strasbourg started dancing in the street, and hundreds of people joined in.",
+  "facts": [
+   "Frau Troffea started in mid-July 1518, without music, and kept going for days.",
+   "Within days more than 30 people were dancing. One chronicle says about 400 within a month.",
+   "The council built stages and paid musicians, thinking they had to dance it out. It later banned most music and dancing.",
+   "Historian John Waller blames mass panic after bad harvests and disease."
+  ],
+  "avoid": "The number of deaths is unknown: say 'some reportedly died'.",
+  "sources": [
+   "https://publicdomainreview.org/essay/the-dancing-plague-of-1518/",
+   "https://www.nationalgeographic.com/history/article/dancing-plague-of-1518-strasbourg-choreomania"
   ]
  }
 ]
